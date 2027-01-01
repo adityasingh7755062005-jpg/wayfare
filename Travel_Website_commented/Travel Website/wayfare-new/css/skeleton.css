@@ -1,0 +1,252 @@
+/* NOTE: the grey blocks only work if each page's skeleton HTML (the <div id="skeleton"> at the top of index.html,
+   places.html and Destination.html) roughly matches the real layout. If you redesign a section, update that HTML too. */
+/* ======================================================================
+   WAYFARE — Skeleton loading screen
+   Grey "blocks" that mirror the real page layout while it loads on a
+   slow connection. Pure CSS; js/skeleton.js only fades it out.
+
+   • Invisible for the first 0.3 s, so fast loads never flash it.
+   • Fades out once the page has loaded (js/skeleton.js).
+   • Fail-safe: hides itself after 12 s even if the script never runs.
+   ====================================================================== */
+
+/* The skeleton overlay: fixed over the whole page (z-index 9999) until js/skeleton.js fades it out.
+   CHANGE: colours in the --sk-* variables; the delay (.3s) and fail-safe time (12s) in the animation line. */
+.skel{
+  --sk-base: rgba(255,255,255,0.07);
+  --sk-hi:   rgba(255,255,255,0.15);
+  --sk-line: rgba(255,255,255,0.09);
+  --sk-card: #12151a;
+
+  position: fixed; inset: 0;
+  z-index: 9999;
+  background: var(--void, #08090b);
+  overflow-x: hidden; overflow-y: auto;
+  scrollbar-width: none;
+  color-scheme: dark;
+  transition: opacity .45s ease, visibility 0s linear .45s;
+  animation: skel-in .01s linear .3s backwards,
+             skel-failsafe .4s ease 12s forwards;
+}
+.skel::-webkit-scrollbar{ display: none; }
+
+/* Skeleton colours for the light theme. */
+html[data-theme="light"] .skel{
+  --sk-base: rgba(40,30,10,0.09);
+  --sk-hi:   rgba(255,255,255,0.65);
+  --sk-line: rgba(40,30,10,0.12);
+  --sk-card: #fbf9f4;
+  color-scheme: light;
+}
+
+/* hero areas are dark photos in BOTH themes, so their blocks stay light-on-dark */
+/* The big hero areas are dark photos in both themes, so their blocks always use light-on-dark colours. */
+.sk-hero, .sk-dhero, .skel--hero .sk-nav{
+  --sk-base: rgba(255,255,255,0.09);
+  --sk-hi:   rgba(255,255,255,0.20);
+  --sk-line: rgba(255,255,255,0.12);
+}
+
+.skel--done{ opacity: 0; visibility: hidden; pointer-events: none; }
+
+@keyframes skel-in{ from{ opacity: 0; } }
+@keyframes skel-failsafe{ to{ opacity: 0; visibility: hidden; } }
+@keyframes sk-shimmer{ to{ transform: translateX(100%); } }
+
+/* ---------- building blocks ---------- */
+/* BASIC BLOCK: a grey rounded rectangle. Every grey shape on the skeleton screen uses this class. */
+.sk{
+  position: relative; overflow: hidden;
+  background: var(--sk-base);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+/* The moving shine across each block (1.5 s loop). CHANGE: 1.5s to speed it up/down. */
+.sk::after{
+  content: '';
+  position: absolute; inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--sk-hi), transparent);
+  animation: sk-shimmer 1.5s ease-in-out infinite;
+}
+.sk-circle{ border-radius: 50%; }
+.sk-pill{ border-radius: 999px; }
+.sk-line{ height: 14px; }
+.sk-line + .sk-line{ margin-top: 12px; }
+/* Centred column - same width as .wrap in styles.css (1200px) so the skeleton lines up with the real page. */
+.sk-wrap{ max-width: 1200px; margin: 0 auto; padding: 0 32px; width: 100%; }
+
+/* ---------- nav ---------- */
+/* Fake navigation bar. */
+.sk-nav{ position: absolute; top: 0; left: 0; right: 0; z-index: 3; padding: 22px 0; }
+.sk-nav .sk-wrap{ display: flex; align-items: center; justify-content: space-between; }
+.sk-brand{ width: 200px; height: 24px; }
+.sk-links{ display: flex; gap: 40px; align-items: center; }
+.sk-links .sk{ height: 12px; }
+.sk-cta{ display: flex; gap: 14px; align-items: center; }
+.sk-cta .sk-circle{ width: 44px; height: 44px; }
+.sk-btn{ width: 132px; height: 44px; }
+.sk-burger{ display: none; width: 40px; height: 40px; border-radius: 10px; }
+
+/* ---------- home hero ---------- */
+/* Fake home hero (dark photo area). */
+.sk-hero{
+  min-height: 100vh;
+  display: flex; align-items: flex-end;
+  padding-bottom: 48px;
+  background: linear-gradient(180deg, #11171c 0%, #0a0d10 100%);
+}
+.sk-hero-in{ padding-top: 200px; }
+.sk-eyebrow{ width: 300px; max-width: 80%; height: 12px; border-radius: 6px; }
+.sk-h1{ height: clamp(40px, 6.4vw, 92px); border-radius: 14px; margin-top: 16px; }
+.sk-h1.a{ width: 62%; margin-top: 26px; }
+.sk-h1.b{ width: 44%; }
+.sk-sub{ max-width: 480px; margin-top: 30px; }
+.sk-sub .sk-line{ height: 16px; }
+
+/* Fake search box in the hero. */
+.sk-panel{
+  margin-top: 42px; max-width: 900px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--sk-line);
+  border-radius: 26px;
+  background: rgba(255,255,255,0.03);
+}
+.sk-field{ flex: 1; padding: 6px 14px; }
+.sk-field .sk:first-child{ width: 38%; height: 9px; }
+.sk-field .sk:last-child{ width: 72%; height: 16px; margin-top: 10px; }
+.sk-go{ width: 130px; height: 56px; }
+
+/* Fake row of 4 stats under the search box. */
+.sk-stats{
+  max-width: 900px;
+  margin-top: 56px; padding-top: 28px;
+  border-top: 1px solid var(--sk-line);
+  display: flex; gap: 48px;
+}
+.sk-stats .sk:first-child{ width: 64px; height: 26px; }
+.sk-stats .sk:last-child{ width: 96px; height: 10px; margin-top: 10px; }
+
+/* ---------- generic sections ---------- */
+/* A fake page section (spacing above each). */
+.sk-sec{ padding: 112px 0 0; }
+.sk-sec:last-child{ padding-bottom: 112px; }
+/* Fake section heading: small label, big title, two text lines. */
+.sk-head{ max-width: 640px; margin-bottom: 56px; }
+.sk-head .sk:nth-child(1){ width: 130px; height: 12px; border-radius: 6px; }
+.sk-head .sk:nth-child(2){ width: 78%; height: 40px; margin-top: 18px; border-radius: 12px; }
+.sk-head .sk:nth-child(3){ width: 92%; height: 16px; margin-top: 18px; }
+.sk-head .sk:nth-child(4){ width: 60%; height: 16px; margin-top: 10px; }
+
+/* Grid for fake cards: .sk-g3 = 3 columns, .sk-g4 = 4 columns. */
+.sk-grid{ display: grid; gap: 26px; }
+.sk-g3{ grid-template-columns: repeat(3, 1fr); }
+.sk-g4{ grid-template-columns: repeat(4, 1fr); gap: 22px; }
+
+/* Fake Desert/Lake/Mountain/Forest card (tall). */
+.sk-terrain{ aspect-ratio: 3 / 4.1; border-radius: 16px; position: relative; }
+.sk-terrain i{ position: absolute; left: 22px; bottom: 26px; right: 22px; }
+.sk-terrain i::before, .sk-terrain i::after{
+  content: ''; display: block; border-radius: 8px; background: var(--sk-hi); opacity: .55;
+}
+.sk-terrain i::before{ width: 45%; height: 22px; }
+.sk-terrain i::after{ width: 80%; height: 11px; margin-top: 12px; }
+
+/* Fake destination card: photo on top, text lines below. */
+.sk-card{
+  background: var(--sk-card);
+  border: 1px solid var(--sk-line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.sk-card .sk-photo{ aspect-ratio: 4 / 3; border-radius: 0; }
+.sk-card .sk-body{ padding: 22px; }
+.sk-card .sk-body .sk:nth-child(1){ width: 55%; height: 22px; border-radius: 8px; }
+.sk-card .sk-body .sk:nth-child(2){ width: 100%; height: 12px; margin-top: 16px; }
+.sk-card .sk-body .sk:nth-child(3){ width: 78%; height: 12px; margin-top: 10px; }
+.sk-card .sk-body .sk:nth-child(4){ width: 100%; height: 1px; margin-top: 20px; border-radius: 0; }
+.sk-card .sk-body .sk:nth-child(5){ width: 40%; height: 16px; margin-top: 16px; }
+.sk-card .sk-body .sk:nth-child(4)::after{ display: none; }
+
+/* Fake 'Why Wayfare' card. */
+.sk-why{ padding: 30px; }
+.sk-why .sk:nth-child(1){ width: 56px; height: 56px; border-radius: 14px; }
+.sk-why .sk:nth-child(2){ width: 62%; height: 20px; margin-top: 22px; }
+.sk-why .sk:nth-child(3){ width: 100%; height: 12px; margin-top: 16px; }
+.sk-why .sk:nth-child(4){ width: 82%; height: 12px; margin-top: 10px; }
+
+/* ---------- places page ---------- */
+/* Fake places-page header (places.html). */
+.sk-phero{ padding: 168px 0 60px; border-bottom: 1px solid var(--sk-line); }
+.sk-phero .sk-back{ width: 150px; height: 14px; }
+.sk-phero .sk-title{ width: 60%; max-width: 440px; height: 54px; margin-top: 26px; border-radius: 12px; }
+.sk-phero .sk-tag{ width: 120px; height: 12px; margin-top: 26px; border-radius: 6px; }
+.sk-phero .sk-blurb{ width: 90%; max-width: 520px; height: 16px; margin-top: 16px; }
+.sk-tabs{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+.sk-tabs .sk{ width: 122px; height: 44px; }
+
+/* Fake wide banner image. */
+.sk-banner{ aspect-ratio: 16 / 7; border-radius: 26px; }
+/* Fake two-column area: overview text on the left, quick facts on the right. */
+.sk-two{ display: grid; grid-template-columns: 1.5fr 1fr; gap: 50px; margin-top: 44px; }
+.sk-two .sk-line:nth-child(1){ width: 110px; height: 12px; }
+.sk-two .sk-line{ height: 14px; }
+/* The 2 x 2 quick-facts boxes. */
+.sk-facts{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-content: start; }
+.sk-fact{
+  background: var(--sk-card); border: 1px solid var(--sk-line); border-radius: 10px;
+  padding: 18px 20px;
+}
+.sk-fact .sk:first-child{ width: 55%; height: 10px; }
+.sk-fact .sk:last-child{ width: 80%; height: 18px; margin-top: 12px; }
+
+/* ---------- destination page ---------- */
+/* Fake destination-page hero (Destination.html). */
+.sk-dhero{
+  min-height: 78vh;
+  display: flex; align-items: flex-end;
+  background: linear-gradient(180deg, #11171c 0%, #0a0d10 100%);
+}
+.sk-dhero .sk-wrap{ padding-top: 168px; padding-bottom: 56px; }
+.sk-dhero .sk-back{ width: 190px; height: 14px; }
+.sk-dhero .sk-title{ width: 52%; height: clamp(40px, 6.5vw, 78px); margin-top: 26px; border-radius: 14px; }
+.sk-dhero .sk-meta{ width: 340px; max-width: 80%; height: 14px; margin-top: 22px; }
+
+/* ---------- tablet ---------- */
+@media (max-width: 1080px){
+  .sk-g4{ grid-template-columns: repeat(2, 1fr); }
+  .sk-g3{ grid-template-columns: repeat(2, 1fr); }
+  .sk-two{ grid-template-columns: 1fr; gap: 30px; }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 760px){
+  .sk-wrap{ padding: 0 20px; }
+  .sk-nav{ padding: 16px 0; }
+  .sk-brand{ width: 150px; }
+  .sk-links{ display: none; }
+  .sk-cta{ gap: 10px; }
+  .sk-cta .sk-circle{ width: 40px; height: 40px; }
+  .sk-btn{ display: none; }
+  .sk-burger{ display: block; }
+
+  .sk-hero-in{ padding-top: 150px; }
+  .sk-h1.a{ width: 86%; }
+  .sk-h1.b{ width: 62%; }
+  .sk-panel{ flex-direction: column; align-items: stretch; border-radius: 20px; }
+  .sk-field{ padding: 8px 10px; }
+  .sk-go{ width: 100%; height: 52px; }
+  .sk-stats{ display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 36px; }
+
+  .sk-sec{ padding-top: 76px; }
+  .sk-head{ margin-bottom: 36px; }
+  .sk-g3, .sk-g4{ grid-template-columns: 1fr; }
+  .sk-g4{ grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .sk-phero{ padding: 120px 0 44px; }
+  .sk-banner{ aspect-ratio: 4 / 3; border-radius: 18px; }
+  .sk-dhero{ min-height: 64vh; }
+  .sk-dhero .sk-wrap{ padding-top: 120px; padding-bottom: 40px; }
+  .sk-dhero .sk-title{ width: 80%; }
+}

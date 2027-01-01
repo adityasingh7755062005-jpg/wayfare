@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<!-- FILE: places.html  -  'Destinations by terrain' page (opened from the Desert / Lake / Mountain / Forest cards on the home page).
+     URL FORMAT: places.html?type=desert (also lake, mountain, forest).  The page is mostly empty HTML: js/scripts.js fills it in.
+     DATA FOR THIS PAGE: TERRAIN_META, TERRAIN_PLACES and DESTINATION_DETAILS inside js/scripts.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Short description shown by search engines. CHANGE: the text in content="...". -->
+  <meta name="description" content="Browse Wayfare destinations by terrain — desert, lake, mountain, and forest trips worth booking." />
+  <meta name="theme-color" content="#08090b" />
+  <title>Destinations — Wayfare</title>
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- MAIN STYLESHEET: layout, colours (dark theme), fonts - almost all the design lives here. -->
+  <link href="css/styles.css" rel="stylesheet" />
+     <!-- NOTE: duplicate of the line above (harmless). You can delete this one. -->
+     <link href="css/styles.css" rel="stylesheet" />
+   <!-- LIGHT THEME + theme/login buttons. Must stay AFTER styles.css. -->
+   <link href="css/theme.css" rel="stylesheet" />
+   <!-- Grey loading placeholder styles (see the skeleton block at the top of <body>). -->
+   <link href="css/skeleton.css" rel="stylesheet" />
+   <!-- Theme switch + round login button. No 'defer' on purpose, so the saved theme is applied before the page paints. -->
+   <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- Skeleton: grey placeholder blocks shown only while the page loads slowly (see css/skeleton.css, js/skeleton.js) -->
+  <div class="skel" id="skeleton" aria-hidden="true">
+  <div class="sk-nav">
+    <div class="sk-wrap">
+      <div class="sk sk-brand"></div>
+      <div class="sk-links">
+        <div class="sk" style="width:44px"></div><div class="sk" style="width:92px"></div><div class="sk" style="width:34px"></div><div class="sk" style="width:46px"></div><div class="sk" style="width:58px"></div>
+      </div>
+      <div class="sk-cta">
+        <div class="sk sk-circle"></div><div class="sk sk-circle"></div><div class="sk sk-pill sk-btn"></div><div class="sk sk-burger"></div>
+      </div>
+    </div>
+  </div>
+
+    <div class="sk-phero">
+      <div class="sk-wrap">
+        <div class="sk sk-back"></div>
+        <div class="sk sk-title"></div>
+        <div class="sk sk-tag"></div>
+        <div class="sk sk-blurb"></div>
+        <div class="sk-tabs"><div class="sk sk-pill"></div><div class="sk sk-pill"></div><div class="sk sk-pill"></div><div class="sk sk-pill"></div></div>
+      </div>
+    </div>
+
+    <div class="sk-sec">
+      <div class="sk-wrap">
+        <div class="sk sk-banner"></div>
+        <div class="sk-two">
+          <div><div class="sk sk-line"></div><div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:96%"></div><div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:84%"></div><div class="sk sk-line" style="width:60%"></div></div>
+          <div class="sk-facts">
+            <div class="sk-fact"><div class="sk"></div><div class="sk"></div></div>
+            <div class="sk-fact"><div class="sk"></div><div class="sk"></div></div>
+            <div class="sk-fact"><div class="sk"></div><div class="sk"></div></div>
+            <div class="sk-fact"><div class="sk"></div><div class="sk"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sk-sec">
+      <div class="sk-wrap"><div class="sk sk-banner"></div></div>
+    </div>
+  </div>
+
+  <!-- Nav (same as home; anchor links point back to index.html sections) -->
+  <!-- TOP NAVIGATION BAR (same as the home page). scripts.js adds the 'scrolled' class when you scroll. -->
+  <nav class="nav" id="mainNav">
+    <div class="wrap">
+      <a class="nav-brand" href="index.html#page-top">Wayfare <span>TRVL · PLANNER</span></a>
+      <!-- NAV LINKS - CHANGE: labels and targets. On this page every link points back to a section of the home page (index.html#section). -->
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html#services">Home</a></li>
+        <li><a href="index.html#destinations">Destinations</a></li>
+        <li><a href="index.html#journey">Plan</a></li>
+        <li><a href="index.html#why">About</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+      <div class="nav-cta">
+        <!-- CHANGE: text/target of the nav button (here it jumps to the trip planner on the home page). -->
+        <a class="btn btn-ghost-dark btn-sm" href="index.html#journey">Start Planning</a>
+        <!-- Hamburger button - only visible on phones; opens the mobile menu. -->
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false"><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html#services">Home</a>
+    <a href="index.html#destinations">Destinations</a>
+    <a href="index.html#journey">Plan</a>
+    <a href="index.html#why">About</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+
+  <!-- Places hero -->
+  <!-- PAGE HEADER: the icon, title, tag and blurb below are REPLACED by js/scripts.js (function renderPlaces)
+       based on the address ?type=desert|lake|mountain|forest. To change that text edit TERRAIN_META in scripts.js.
+  -->
+  <header class="places-hero">
+    <div class="wrap">
+      <a class="places-back" href="index.html#services">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        Back to terrains
+      </a>
+      <h1><span class="places-icon" id="placesIcon">🏜️</span><span id="placesHeading">Desert Destinations</span></h1>
+      <p><span class="eyebrow" id="placesTag" style="margin-bottom:10px;">Arid · Dunes</span></p>
+      <p id="placesBlurb">Golden dunes, camel safaris, and star-filled skies.</p>
+
+      <!-- TERRAIN TABS. data-type must match a key in TERRAIN_PLACES (scripts.js). To add a terrain: add a button here + data in scripts.js. -->
+      <div class="places-tabs" id="placesTabs">
+        <button class="places-tab" type="button" data-type="desert">🏜️ Desert</button>
+        <button class="places-tab" type="button" data-type="lake">🏞️ Lake</button>
+        <button class="places-tab" type="button" data-type="mountain">⛰️ Mountain</button>
+        <button class="places-tab" type="button" data-type="forest">🌲 Forest</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Results -->
+  <!-- RESULTS AREA - everything inside is generated by scripts.js: -->
+  <section class="places-results">
+    <div class="wrap">
+      <!-- Line like '4 places with full trip details for desert terrain'. -->
+      <div class="places-count" id="placesCount"><strong>0</strong> places</div>
+
+      <!-- Row of quick-jump chips (one per place) that scroll to each place section. -->
+      <div class="jump-nav" id="placesJump"></div>
+
+      <!-- The full detail block of every place is inserted here (built by placeDetailBlock() in scripts.js). -->
+      <div class="places-detail-list" id="placesGrid"></div>
+
+      <!-- Shown only when a terrain has no places. -->
+      <div class="places-empty" id="placesEmpty" style="display:none;">
+        <h3>No trips here yet</h3>
+        <p>We're still adding places for this terrain. Try another category above, or start a custom itinerary.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <!-- FOOTER. CHANGE: address, phone, email and links here (the same footer is repeated on index.html and Destination.html). -->
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <div class="foot-brand">Wayfare</div>
+          <p class="foot-about">A travel planner for people who plan properly — itineraries, stays, and transport, organized in one place, for every kind of trip.</p>
+        </div>
+
+        <div>
+          <h5>Quick Links</h5>
+          <ul>
+            <li><a href="index.html#page-top">Home</a></li>
+            <li><a href="index.html#destinations">Destinations</a></li>
+            <li><a href="index.html#journey">Plan a Trip</a></li>
+            <li><a href="index.html#why">About Us</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h5>Terrains</h5>
+          <ul>
+            <li><a href="places.html?type=desert">Desert</a></li>
+            <li><a href="places.html?type=lake">Lake</a></li>
+            <li><a href="places.html?type=mountain">Mountain</a></li>
+            <li><a href="places.html?type=forest">Forest</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h5>Contact</h5>
+          <ul class="foot-contact">
+            <li><svg class="i" width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span>New Delhi, India</span></li>
+            <li><svg class="i" width="16" height="16" viewBox="0 0 24 24"><path d="M4 5h4l2 5-2.5 1.5a11 11 0 0 0 5 5L14 14l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 2 7a2 2 0 0 1 2-2z"/></svg><span>+91 98765 43210</span></li>
+            <li><svg class="i" width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>support@wayfare.travel</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="foot-bottom">
+        <p>© 2026 Wayfare Travel Planner. All rights reserved.</p>
+        <div class="links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms &amp; Conditions</a>
+          <a href="index.html#faq">FAQs</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Hides the grey loading screen when the page has loaded. -->
+  <script src="js/skeleton.js" defer></script>
+  <!-- Main script (menus, planner, and the places data that fills this page). -->
+  <script src="js/scripts.js" defer></script>
+</body>
+</html>

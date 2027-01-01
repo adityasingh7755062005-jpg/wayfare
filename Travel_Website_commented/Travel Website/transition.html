@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<!-- FILE: transition.html  (START HERE - open this file to run the website)
+     PURPOSE: a thin 'shell' page. It stacks two iframes - HOME (wayfare-new/index.html) and LOGIN (login/index.html) -
+     and plays a plane + paper-fold animation when you leave the login page.
+     STYLES: transition.css   |   SCRIPT: the <script> block at the bottom of this file.
+     TIP: search for CHANGE: to find safe-to-edit values, NOTE: for things to know.
+-->
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Website</title>
+<!-- All styling for this page lives in transition.css (same folder). -->
+<link rel="stylesheet" href="transition.css">
+</head>
+
+<body>
+
+<!-- Home -->
+<div id="home-container">
+    <!-- WHICH PAGE OPENS FIRST: this iframe loads the home page.
+         CHANGE: replace the src with another page if you want a different first page.
+         NOTE: the site is started by opening transition.html (not wayfare-new/index.html directly).
+    -->
+    <iframe src="wayfare-new/index.html"></iframe>
+</div>
+
+<!-- Login -->
+<!-- LOGIN LAYER: hidden at start (display:none). The script below shows it when the circular login button is
+     pressed (message 'showLogin') or when the address ends with #login.
+-->
+<div id="login-container" style="display:none">
+
+    <!-- Login Page -->
+    <div id="login-wrapper">
+        <!-- The login page. It talks to this page with postMessage ('showHome' = leave login and fly the plane). -->
+        <iframe src="login/index.html"></iframe>
+    </div>
+
+    <!-- Paper Fold (built from stacked strips so the S-curve gradient stays correct) -->
+    <div id="paper-fold"></div>
+
+</div>
+
+<!-- Plane -->
+<!-- Plane picture used in the leaving animation. CHANGE: swap airplane/plane.png for another image (same name or edit src). -->
+<img id="plane" src="airplane/plane.png" alt="Plane">
+
+<!-- Trail -->
+<!-- Trail behind the plane. NOTE: there is no #trail rule in transition.css right now, so it only changes width/opacity from script.
+     CHANGE: add a #trail{ ... } style in transition.css (height, background) if you want a visible trail line.
+-->
+<div id="trail"></div>
+
+<script>
+
+// Grab the page elements the animation needs (looked up once, reused many times).
+const plane          = document.getElementById("plane");
+const trail          = document.getElementById("trail");
+const loginContainer = document.getElementById("login-container");
+const loginWrapper   = document.getElementById("login-wrapper");
+const paperFold       = document.getElementById("paper-fold");
+
+// ---- Tuning constants ----
+// CHANGE: how strongly the paper edge bulges/curls (bigger = more curl).
+const CURL_AMPLITUDE = 28;
+// CHANGE: half-width (px) of the shiny crease at the start of the animation.
+const BAND_HALF_MIN  = 14;
+// CHANGE: half-width (px) of the crease at the end - it widens as the plane flies across.
+const BAND_HALF_MAX  = 85;
+const SAMPLES        = 24;      // curve resolution = number of fold strips
+
+// ---- Build the fold strips once, reuse every frame ----
+// Number of strips = SAMPLES above. More strips = smoother curve but slightly heavier.
+const STRIP_COUNT = SAMPLES;
+const strips = [];
+
+// Creates the thin crease strips ONCE and stores them in 'strips' so each frame only moves them (fast).
+function createStrips(){
+    for(let i = 0; i < STRIP_COUNT; i++){
+        const s = document.createElement("div");
+        s.className = "fold-strip";
+        paperFold.appendChild(s);
+        strips.push(s);
+    }
+}
+
+// Shrinks all strips to nothing = hides the crease.
+function resetStrips(){
+    for(const s of strips){
+        s.style.width  = "0px";
+        s.style.height = "0px";
+    }
+}
+
+// Run once when the page loads.
+createStrips();
+resetStrips();
+
+// Resets everything after the animation: hides plane, trail and crease, and removes the login clipping.
+function hidePlane(){
+
+    plane.style.opacity = "0";
+    plane.style.visibility = "hidden";
+
+    trail.style.opacity = "0";
+    trail.style.width = "0px";
+
+    resetStrips();
+
+    loginWrapper.style.clipPath = "none";
+    loginWrapper.classList.remove("folding");
+
+}
+
+// MATH: gives a smooth curve value between p0 and p3 for t = 0..1. You normally never need to edit this.
+// Cubic bezier helper
+function cubicBezier(t,p0,p1,p2,p3){
+
+    const mt = 1 - t;
+
+    return mt*mt*mt*p0 +
+           3*mt*mt*t*p1 +
+           3*mt*t*t*p2 +
+           t*t*t*p3;
+
+}
+
+// Calculates the wavy S-shaped edge as a list of x/y points from top to bottom of the screen.
+// 'flutter' adds a tiny sine-wave wobble over time so the paper looks alive.
+// Builds the fold curve as an array of {x,y} points
+function buildCurve(foldX,width,height,now){
+
+    const flutter = Math.sin(now/260)*0.10;
+
+    const p0 = 0;
+    const p1 = CURL_AMPLITUDE*0.15;
+    const p2 = CURL_AMPLITUDE*2.2;
+    const p3 = 0;
+
+    const points=[];
+
+    for(let i=0;i<=SAMPLES;i++){
+
+        const t=i/SAMPLES;
+        const y=t*height;
+
+        const centerBoost=Math.sin(Math.PI*t)*CURL_AMPLITUDE*0.75;
+
+        const bulge=
+            cubicBezier(t,p0,p1,p2,p3)+
+            centerBoost+
+            flutter*3;
+
+        const x=foldX+bulge;
+
+        points.push({x,y});
+
+    }
+
+    return points;
+
+}
+
+// Moves the page clip-path and every crease strip to match the curve for the current frame.
+// Applies the curve to (1) the login page's visible clip shape, and
+// (2) each fold strip, so the highlight/shadow gradient always sits
+// correctly against the curve, not just against a bounding box.
+function updateFold(curve,bandHalf){
+
+    // 1) Remaining visible login page (left of the curve)
+    let pagePoly = "0px 0px";
+
+    for(const p of curve){
+        pagePoly += `, ${p.x}px ${p.y}px`;
+    }
+
+    pagePoly += `, 0px ${curve[curve.length-1].y}px`;
+
+    loginWrapper.style.clipPath = `polygon(${pagePoly})`;
+
+    // 2) Crease strips
+    for(let i = 0; i < STRIP_COUNT; i++){
+
+        const a = curve[i];
+        const b = curve[i+1];
+
+        const strip = strips[i];
+
+        const xMid   = (a.x + b.x) / 2;
+        const top    = a.y;
+        const height = (b.y - a.y) + 1; // +1px avoids hairline seams
+
+        strip.style.left   = (xMid - bandHalf) + "px";
+        strip.style.width  = (bandHalf * 2) + "px";
+        strip.style.top    = top + "px";
+        strip.style.height = height + "px";
+
+    }
+
+}
+
+// THE ANIMATION: the plane flies right-to-left, and the login page is 'peeled' away behind it.
+// Started when the login page sends the message 'showHome'.
+function flyPlane(){
+
+    let x = window.innerWidth + 250;
+    // CHANGE: 0.60 = plane height on screen (0 = top, 1 = bottom).
+    let y = window.innerHeight * 0.60;
+
+    const startX = x;
+    // Where the animation stops (off the left edge). More negative = plane flies further.
+    const endX = -350;
+
+    plane.style.left = x + "px";
+    plane.style.top = y + "px";
+
+    trail.style.opacity = "1";
+    trail.style.left = x + "px";
+    trail.style.top = (y - 2) + "px";
+
+    plane.style.visibility = "visible";
+    plane.style.opacity = "1";
+
+    loginWrapper.classList.add("folding");
+
+    function animate(){
+
+        // CHANGE: plane speed in pixels per frame. Bigger = faster animation, smaller = slower.
+        x -= 12;
+
+        const width  = window.innerWidth;
+        const height = window.innerHeight;
+
+        plane.style.left = x + "px";
+
+        trail.style.left = x + "px";
+        trail.style.width = (width - x) + "px";
+
+        // The crease sits 95px to the right of the plane. CHANGE: this number to move the crease closer/further.
+        const foldX = x + 95;
+
+        // How far through the animation we are (0 = just started, 1 = finished).
+        let progress = (startX - x) / (startX - endX);
+        progress = Math.max(0, Math.min(progress, 1));
+
+        const bandHalf = BAND_HALF_MIN + progress * (BAND_HALF_MAX - BAND_HALF_MIN);
+
+        const curve = buildCurve(foldX, width, height, performance.now());
+
+        updateFold(curve, bandHalf);
+
+        // Keep animating until the plane leaves the screen; then hide login and mark the address as #home.
+        if(x > endX){
+
+            requestAnimationFrame(animate);
+
+        }else{
+
+            hidePlane();
+
+            loginContainer.style.display = "none";
+
+            history.replaceState({ page: "home" }, "", "#home");
+
+        }
+
+    }
+
+    requestAnimationFrame(animate);
+
+}
+
+// MESSAGES FROM THE IFRAMES:
+//  'showHome'  (sent by login page on Sign in / Skip) -> play the plane animation and reveal home.
+//  'showLogin' (sent by the circular login button on home) -> show the login page.
+window.addEventListener("message", function(event){
+
+    if(event.data === "showHome"){
+
+        flyPlane();
+
+    }
+
+    // Login button on the home page was clicked
+    if(event.data === "showLogin"){
+
+        if(loginContainer.style.display !== "block"){
+
+            showLogin();
+
+            history.pushState({ page: "login" }, "", "#login");
+
+        }
+
+    }
+
+});
+
+// ----------------------
+// Shows the login layer with a fade-in and resets any leftover animation state.
+// Show Login Again
+// ----------------------
+
+function showLogin(){
+
+    loginContainer.style.opacity = "0";
+    loginContainer.style.display = "block";
+    void loginContainer.offsetWidth;          // restart the fade-in
+    loginContainer.style.opacity = "1";
+
+    loginWrapper.style.clipPath = "none";
+    loginWrapper.classList.remove("folding");
+
+    resetStrips();
+
+    plane.style.opacity = "0";
+    plane.style.visibility = "hidden";
+
+    trail.style.opacity = "0";
+    trail.style.width = "0px";
+
+}
+
+// Makes showLogin() callable from other scripts/consoles.
+window.showLogin = showLogin;
+
+// Browser Back/Forward buttons: #home hides login, anything else shows login.
+window.addEventListener("popstate", function(event){
+
+    if(event.state && event.state.page === "home"){
+
+        loginContainer.style.display = "none";
+
+    }else{
+
+        showLogin();
+
+    }
+
+});
+
+// STARTUP: home opens first. Login only shows if the address ends with #login (e.g. transition.html#login).
+// Home screen is what opens first. Login only appears when asked for
+// (login button on the home page, or a link ending in #login).
+if(location.hash === "#login"){
+
+    showLogin();
+    history.replaceState({ page: "login" }, "", "#login");
+
+}else{
+
+    history.replaceState({ page: "home" }, "", "");
+
+}
+
+</script>
+
+</body>
+</html>

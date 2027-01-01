@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel — Explore Horizons</title>
+<!-- Fonts: Fraunces (big headings) + Manrope (everything else) from Google Fonts.
+     CHANGE: font names here AND in the font-family lines of the <style> block.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* LOGIN PAGE COLOURS. CHANGE: --accent / --accent-2 = blue highlight colours (button, focus ring, italic headline word),
+     --glass = frosted panel on the right, --field-bg = input box colour, --text-hi / --text-lo = bright / softer text. */
+  :root{
+    --ink-900:#0c1216;
+    --glass:rgba(18,24,28,0.38);
+    --glass-border:rgba(255,255,255,0.16);
+    --field-bg:rgba(235,232,224,0.88);
+    --field-text:#1b2226;
+    --accent:#3f8fd6;
+    --accent-2:#68b6e8;
+    --text-hi:#f6f4ee;
+    --text-lo:rgba(246,244,238,0.78);
+  }
+
+  /* RESET: border-box sizing and no default margins. */
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  html,body{height:100%;}
+
+  /* Centres the login card on the screen. */
+  body{
+    font-family:'Manrope', sans-serif;
+    color:var(--text-hi);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#000;
+    overflow-x:hidden;
+  }
+
+  /* Full-screen background photo. CHANGE: replace mountain-bg.jpg (same folder) or edit the url().
+     filter = darkness/saturation of the photo. */
+  .backdrop{
+    position:fixed;
+    inset:0;
+    background-image:url('mountain-bg.jpg');
+    background-size:cover;
+    background-position:center;
+    filter:saturate(0.9) brightness(0.85);
+    transform:scale(1.03);
+  }
+
+  /* Dark gradient on top of the photo so the text stays readable. CHANGE: the 0.45 / 0.2 / 0.55 numbers = how dark. */
+  .backdrop::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(ellipse at 18% 40%, rgba(8,14,18,0.15), transparent 55%),
+      linear-gradient(180deg, rgba(4,8,10,0.45) 0%, rgba(4,8,10,0.2) 35%, rgba(4,8,10,0.55) 100%);
+  }
+
+  /* The big rounded card holding everything. CHANGE: width:min(1180px,92vw) = card width, border-radius = corner roundness. */
+  .stage{
+    position:relative;
+    z-index:1;
+    width:min(1180px, 92vw);
+    margin:4vh auto;
+    display:grid;
+    grid-template-columns:1fr;
+    border-radius:28px;
+    overflow:hidden;
+    box-shadow:0 40px 90px -30px rgba(0,0,0,0.65);
+    border:1px solid rgba(255,255,255,0.08);
+    backdrop-filter:blur(2px);
+  }
+
+  /* Two columns: intro text (left) and login form (right). CHANGE: 1.15fr 0.85fr = column proportions. */
+  .panel{
+    position:relative;
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    min-height:640px;
+  }
+
+  /* PHONES/TABLETS: below 860px wide the two columns stack into one. */
+  @media (max-width:860px){
+    .panel{grid-template-columns:1fr;}
+  }
+
+  /* LEFT — editorial side */
+  .intro{
+    position:relative;
+    padding:56px 52px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:26px;
+  }
+
+  /* Small spaced-out word 'TRAVEL' above the headline. */
+  .eyebrow{
+    font-family:'Manrope', sans-serif;
+    font-weight:700;
+    letter-spacing:0.42em;
+    font-size:12.5px;
+    text-transform:uppercase;
+    color:var(--text-lo);
+    position:relative;
+    padding-left:38px;
+  }
+  .eyebrow::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:50%;
+    width:26px;
+    height:1px;
+    background:var(--text-lo);
+    transform:translateY(-50%);
+  }
+
+  /* Big 'Explore Horizons.' headline. CHANGE: font-size clamp(min, preferred, max) = size range. */
+  .headline{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-optical-sizing:auto;
+    font-size:clamp(44px, 6vw, 76px);
+    line-height:0.98;
+    letter-spacing:-0.01em;
+    text-shadow:0 6px 30px rgba(0,0,0,0.4);
+  }
+
+  /* The italic blue word 'Horizons.' */
+  .headline em{
+    font-style:italic;
+    font-weight:300;
+    color:var(--accent-2);
+  }
+
+  /* Paragraph under the headline. */
+  .subtext{
+    max-width:420px;
+    font-size:16.5px;
+    line-height:1.6;
+    color:var(--text-lo);
+  }
+
+  .subtext strong{
+    color:var(--text-hi);
+    font-weight:600;
+  }
+
+  /* Row of 3 small stats (128+ / 9.4 / 24/7). */
+  .marks{
+    display:flex;
+    gap:28px;
+    margin-top:8px;
+    padding-top:22px;
+    border-top:1px solid rgba(255,255,255,0.16);
+    max-width:420px;
+  }
+  .mark{display:flex; flex-direction:column; gap:2px;}
+  .mark b{font-family:'Fraunces',serif; font-size:22px; font-weight:600;}
+  .mark span{font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-lo);}
+
+  /* RIGHT — auth card */
+  /* RIGHT SIDE: the frosted-glass login panel. */
+  .auth{
+    position:relative;
+    background:var(--glass);
+    border-left:1px solid var(--glass-border);
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    padding:56px 48px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:22px;
+  }
+
+  /* The 'Login' title. */
+  .auth h2{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:34px;
+    letter-spacing:-0.01em;
+  }
+
+  /* One form row = label + input. */
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  /* Small uppercase label above each input. */
+  .field label{
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--text-lo);
+  }
+
+  .field-input{
+    position:relative;
+  }
+
+  /* The text boxes. CHANGE: border-radius = roundness, padding = height. */
+  .field-input input{
+    width:100%;
+    padding:15px 16px;
+    border-radius:12px;
+    border:1px solid transparent;
+    background:var(--field-bg);
+    color:var(--field-text);
+    font-family:'Manrope', sans-serif;
+    font-size:15px;
+    outline:none;
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .field-input input::placeholder{color:#6b7580;}
+
+  .field-input input:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 4px rgba(63,143,214,0.25);
+  }
+
+  /* The eye button inside the password box. */
+  .toggle-pass{
+    position:absolute;
+    right:14px;
+    top:50%;
+    transform:translateY(-50%);
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:#5b6570;
+    display:flex;
+    padding:4px;
+  }
+  .toggle-pass svg{width:19px; height:19px;}
+
+  .row-between{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:-8px;
+  }
+
+  /* Small blue text links (Forgot password?). */
+  .link{
+    background:none;
+    border:none;
+    color:var(--accent-2);
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    text-decoration:none;
+  }
+  .link:hover{text-decoration:underline;}
+
+  /* Blue 'Sign In' button. CHANGE: the gradient colours (--accent and #2f6fb0) to restyle it. */
+  .btn-primary{
+    margin-top:4px;
+    width:100%;
+    padding:16px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    font-family:'Manrope', sans-serif;
+    font-weight:800;
+    letter-spacing:0.03em;
+    font-size:14.5px;
+    text-transform:uppercase;
+    color:#fff;
+    background:linear-gradient(135deg, var(--accent) 0%, #2f6fb0 100%);
+    box-shadow:0 14px 30px -10px rgba(63,143,214,0.65);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary:hover{transform:translateY(-1px); box-shadow:0 18px 34px -10px rgba(63,143,214,0.75);}
+  .btn-primary:active{transform:translateY(0px);}
+
+  /* The line with the word 'or' between Sign In and Google. */
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    color:var(--text-lo);
+    font-size:12.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+  }
+  .divider::before, .divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:rgba(255,255,255,0.2);
+  }
+
+  /* 'Sign in with Google' button. */
+  .btn-google{
+    width:100%;
+    padding:14px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    background:var(--field-bg);
+    color:var(--field-text);
+    font-family:'Manrope', sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    transition:transform .15s ease;
+  }
+  .btn-google:hover{transform:translateY(-1px);}
+  .btn-google svg{width:18px; height:18px;}
+
+  /* Small line 'Are you new? Create an account'. */
+  .switch{
+    text-align:center;
+    font-size:13.5px;
+    color:var(--text-lo);
+  }
+  .switch a{color:var(--text-hi); font-weight:700; text-decoration:none; cursor:pointer;}
+  .switch a:hover{text-decoration:underline;}
+
+  /* The 'Skip ->' pill in the bottom-right corner of the page. */
+  .skip{
+    position:absolute;
+    right:26px;
+    bottom:22px;
+    z-index:2;
+    padding:10px 20px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,0.35);
+    background:rgba(12,18,22,0.35);
+    backdrop-filter:blur(10px);
+    color:var(--text-hi);
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:background .15s ease, transform .15s ease;
+  }
+  .skip:hover{background:rgba(12,18,22,0.55); transform:translateX(2px);}
+</style>
+</head>
+<body>
+
+  <!-- Background photo layer (styled by .backdrop). -->
+  <div class="backdrop"></div>
+
+  <div class="stage">
+    <div class="panel">
+
+      <!-- LEFT: editorial intro -->
+      <div class="intro">
+        <div class="eyebrow">Travel</div>
+        <!-- CHANGE: the headline text on the left. -->
+        <h1 class="headline">Explore<br><em>Horizons.</em></h1>
+        <!-- CHANGE: the paragraph text on the left. -->
+        <p class="subtext">Where your dream destinations become reality. Embark on a journey where every corner of the world is <strong>within your reach.</strong></p>
+
+        <!-- CHANGE: the three small stats - edit the <b> numbers and <span> labels. -->
+        <div class="marks">
+          <div class="mark"><b>128+</b><span>Countries mapped</span></div>
+          <div class="mark"><b>9.4</b><span>Traveler rating</span></div>
+          <div class="mark"><b>24/7</b><span>Trip support</span></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: auth card -->
+      <div class="auth">
+        <h2>Login</h2>
+
+        <!-- LOGIN FORM. The submit code is in the <script> at the bottom of this file (search: Login form submit). -->
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <div class="field-input">
+              <!-- Email box. (id=email is used by the script - keep the id if you rename anything.) -->
+              <input id="email" type="email" placeholder="Enter your email" autocomplete="email" required>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:18px;">
+            <label for="password">Password</label>
+            <div class="field-input">
+              <!-- Password box (type=password hides the letters). -->
+              <input id="password" type="password" placeholder="Enter password" autocomplete="current-password" required>
+              <!-- Eye icon: shows/hides the password (script: Password show/hide). -->
+              <button type="button" class="toggle-pass" id="togglePass" aria-label="Show password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="row-between" style="margin-top:10px;">
+            <!-- CHECK: this link goes nowhere yet (href="#"). Point it to a reset page when you have one. -->
+            <a href="#" class="link">Forgot password?</a>
+          </div>
+
+          <!-- Sign In button. CHANGE: the text between the tags. -->
+          <button type="submit" class="btn-primary" style="margin-top:22px;">Sign In</button>
+        </form>
+
+        <div class="divider">or</div>
+
+        <!-- CHECK: this button has no action yet - 'Sign in with Google' is only a design. -->
+        <button type="button" class="btn-google">
+          <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.28V6.63H1.29A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.29 5.37l3.98-3.09Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.94 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.63l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75Z"/></svg>
+          Sign in with Google
+        </button>
+
+        <!-- 'Create an account' link. The click is handled in the script (goes to the register page). -->
+        <p class="switch">Are you new? <a href="#">Create an account</a></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SKIP: goes to the home page without logging in (script: Skip button). -->
+  <a href="#" class="skip" id="skipLink">Skip →</a>
+<script>
+  // Eye button: switches the password box between hidden dots and visible text.
+  // Password show/hide (unchanged)
+  const toggleBtn = document.getElementById('togglePass');
+  const passInput = document.getElementById('password');
+  toggleBtn.addEventListener('click', () => {
+    const isPass = passInput.type === 'password';
+    passInput.type = isPass ? 'text' : 'password';
+    toggleBtn.setAttribute('aria-label', isPass ? 'Hide password' : 'Show password');
+  });
+
+  // Skip -> tells transition.html (the parent page) to play the plane animation and show the home page.
+  // Skip button — go to home
+  const skipBtn = document.getElementById("skipLink");
+  skipBtn.addEventListener("click", function(e){
+    e.preventDefault();
+    window.parent.postMessage("showHome", "*");
+  });
+
+  // Click 'Create an account' -> open the register page.
+  // "Create an account" link → go to register page
+  document.querySelector('.switch a').addEventListener('click', function(e){
+    e.preventDefault();
+    // CHECK: this page lives in the login/ folder, so 'register.html' means login/register.html, which does not exist.
+    // The real register page is in the main folder (../register.html).
+    window.location.href = 'register.html';
+  });
+
+  // SIGN IN: runs when the form is submitted.
+  // Login form submit
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    // Simple check: both boxes must be filled.
+    if(!email || !password){
+      alert('Please fill in all fields.');
+      return;
+    }
+
+    // Reads the saved account from localStorage (key 'wayfare-user', saved by register.html).
+    // Check if this user registered
+    let user = {};
+    try{ user = JSON.parse(localStorage.getItem('wayfare-user') || '{}'); }catch(err){}
+
+    // Nobody registered in this browser yet -> send them to register first.
+    if(!user.registered){
+      // Never registered — send to register first
+      // CHECK: same path note as above (this is login/register.html).
+      window.location.href = 'register.html';
+      return;
+    }
+
+    // NOTE: the typed email/password are NOT compared with the saved account - any values log in once someone has registered.
+    // This is a demo; replace it with a real server check later.
+    // Mark as logged in
+    user.loggedIn = true;
+    try{ localStorage.setItem('wayfare-user', JSON.stringify(user)); }catch(err){}
+
+    // Go to plan page (or home via postMessage if inside iframe)
+    // Inside transition.html (iframe) -> tell the parent to fly the plane and show home.
+    // Opened on its own -> go to index.html.
+    if(window.self !== window.top){
+      window.parent.postMessage("showHome", "*");
+    } else {
+      window.location.href = 'index.html';
+    }
+  });
+</script>
+
+</body>
+</html>

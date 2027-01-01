@@ -1,0 +1,1216 @@
+/* HOW THIS FILE IS ORGANISED (top to bottom):
+    1 design tokens (:root)   2 base/reset   3 layout helpers   4 buttons   5 nav + mobile menu   6 hero
+    7 scroll-reveal animation   8 terrains   9 destinations (boarding-pass cards)   10 trip planner   11 how-it-works / why
+    12 CTA band   13 contact   14 footer   15 floating button   16 places page   17 destination page   18 stacked places detail
+    19 responsive rules   20 scrollbar   21 FAQ.
+   Rules near the bottom of each section (and the RESPONSIVE section) change the layout on tablets/phones.
+   Light theme overrides live in theme.css. TIP: search for CHANGE: for safe-to-edit values. */
+/* ======================================================================
+   WAYFARE — Dark Luxury Travel Planner
+   Design tokens: void #08090B · panel #101317 · gold #CDA75F
+   Display: Fraunces · Body/UI: Inter · Data/Codes: JetBrains Mono
+   Signature: the boarding-pass ticket — perforated glass cards used for
+   destinations, the hero search panel, and the trip planner summary.
+   ====================================================================== */
+
+/* Fonts are now loaded via <link rel="stylesheet"> in index.html <head>,
+   not @import here — @import blocks the browser from fetching fonts until
+   AFTER this whole stylesheet downloads, which was delaying first paint. */
+
+/* DESIGN TOKENS - the easiest way to restyle the whole site. Change a value here and every place that uses it updates.
+   These are the DARK theme values; the light theme overrides them in theme.css. */
+:root{
+  /* -- surfaces -- */
+  /* CHANGE: --void = page background, --void-soft = alternate section background, --panel / --panel-2 = card backgrounds. */
+  --void: #08090b;
+  --void-soft: #0d0f12;
+  --panel: #12151a;
+  --panel-2: #181c22;
+  --line: rgba(243,237,224,0.10);
+  --line-strong: rgba(243,237,224,0.18);
+
+  /* -- glass -- */
+  --glass: rgba(255,255,255,0.045);
+  --glass-strong: rgba(255,255,255,0.09);
+  --glass-border: rgba(255,255,255,0.12);
+  --blur: blur(14px);
+
+  /* -- ink -- */
+  /* CHANGE: --cream = main text colour; --ink-70 / --ink-50 / --ink-30 = softer text (70%, 50%, 30% strength). */
+  --cream: #f4efe3;
+  --ink-70: rgba(244,239,227,0.68);
+  --ink-50: rgba(244,239,227,0.48);
+  --ink-30: rgba(244,239,227,0.28);
+
+  /* -- accents -- */
+  /* CHANGE: ACCENT COLOUR - --gold / --gold-soft are used for buttons, prices, highlights and thin lines. */
+  --gold: #cda75f;
+  --gold-soft: #e9d6a4;
+  --gold-dim: rgba(205,167,95,0.16);
+  --emerald: #3c6b5c;
+  --emerald-soft: #7fae9c;
+  --stamp: #b5624a;
+
+  /* -- type -- */
+  /* FONTS: display (headings) / body (text) / mono (small labels & codes). The fonts themselves are loaded by the <link> in each HTML file. */
+  --f-display: 'Fraunces', serif;
+  --f-body: 'Inter', sans-serif;
+  --f-mono: 'JetBrains Mono', monospace;
+
+  /* -- geometry -- */
+  /* CORNER ROUNDNESS: large (big cards) / medium / small. CHANGE: bigger numbers = rounder corners. */
+  --radius-l: 26px;
+  --radius-m: 16px;
+  --radius-s: 10px;
+  /* CHANGE: maximum content width of the page. */
+  --edge: 1200px;
+  /* Animation 'feel' curves used by hover effects and reveals. */
+  --ease: cubic-bezier(.16,.8,.24,1);
+  --ease-soft: cubic-bezier(.4,0,.2,1);
+  /* Snappy, Apple-style ease-out for hover/press states — quick to start,
+     gentle landing. Used for anything the user directly interacts with. */
+  --ease-hover: cubic-bezier(.22,1,.36,1);
+}
+
+/* ACCESSIBILITY: if the visitor's device asks for less motion, all animations are almost instant. */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* BASE RESETS & DEFAULTS for the whole site (box sizing, page background, text colour, links, lists, headings, buttons). */
+*{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; background: var(--void); }
+/* Page default: font, size 16px, line height, text colour. CHANGE: font-size here for bigger/smaller body text. */
+body{
+  margin: 0;
+  background: var(--void);
+  color: var(--cream);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img{ max-width: 100%; display: block; }
+a{ color: inherit; text-decoration: none; }
+ul{ list-style: none; margin: 0; padding: 0; }
+h1,h2,h3,h4,h5{ font-family: var(--f-display); font-weight: 500; margin: 0; letter-spacing: -0.01em; }
+p{ margin: 0; }
+button{ font-family: var(--f-body); cursor: pointer; }
+
+/* Gold outline shown when you move around with the keyboard (Tab). */
+:focus-visible{
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection{ background: var(--gold-dim); color: var(--gold-soft); }
+
+/* CONTENT COLUMN: centres content up to --edge width with 32px side padding (20px on phones). */
+.wrap{ max-width: var(--edge); margin: 0 auto; padding: 0 32px; }
+/* VERTICAL SPACE of every big section. CHANGE: 128px (88px on phones) to make the page tighter/looser. */
+.section-pad{ padding: 128px 0; position: relative; }
+
+/* Skip layout/paint for offscreen sections until they're about to be scrolled
+   into view — this is a big win for initial load speed. contain-intrinsic-size
+   gives the browser a size estimate so scrollbar/scroll position don't jump. */
+.terrain, .destinations, .planner, .journey, .why, .contact, footer{
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 1200px;
+}
+@media (max-width: 760px){
+  .section-pad{ padding: 88px 0; }
+  .wrap{ padding: 0 20px; }
+}
+
+/* Small spaced-out label above headings, with a short gold line in front (::before). */
+.eyebrow{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+.eyebrow::before{
+  content: '';
+  width: 22px; height: 1px;
+  background: var(--gold);
+}
+
+/* Section title block: eyebrow + heading + paragraph. '.center' version is used for About and FAQ. */
+.section-head{ max-width: 640px; margin-bottom: 64px; }
+.section-head h2{ font-size: clamp(30px, 4vw, 46px); margin: 14px 0 16px; color: var(--cream); }
+.section-head p{ color: var(--ink-70); font-size: 17px; max-width: 520px; }
+.section-head.center{ margin-left: auto; margin-right: auto; text-align: center; }
+.section-head.center p{ margin-left: auto; margin-right: auto; }
+
+/* BUTTONS: .btn = shape, then a colour style: .btn-brass (gold, main), .btn-ghost-dark (outlined), .btn-ghost-light (cream), .btn-sm (small). */
+/* ---------- buttons ---------- */
+.btn{
+  will-change: transform;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 30px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  transition: transform .3s var(--ease-hover), box-shadow .3s var(--ease-hover), background .25s var(--ease-soft), border-color .25s;
+  white-space: nowrap;
+}
+.btn:active{ transform: scale3d(0.97,0.97,1); transition-duration: .12s; }
+.btn-brass{
+  background: linear-gradient(135deg, var(--gold-soft), var(--gold) 70%);
+  color: #1c1305;
+  box-shadow: 0 8px 30px -8px rgba(205,167,95,0.55);
+}
+.btn-brass:hover{ transform: translate3d(0,-2px,0); box-shadow: 0 14px 36px -8px rgba(205,167,95,0.7); }
+.btn-ghost-dark{
+  color: var(--cream);
+  border-color: var(--line-strong);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+}
+.btn-ghost-dark:hover{ border-color: var(--gold-soft); color: var(--gold-soft); transform: translate3d(0,-2px,0); }
+.btn-ghost-light{
+  color: var(--void);
+  background: var(--cream);
+}
+.btn-ghost-light:hover{ transform: translate3d(0,-2px,0); box-shadow: 0 12px 30px -10px rgba(0,0,0,.5); }
+.btn-sm{ padding: 10px 20px; font-size: 13px; }
+.btn:disabled{ opacity: .35; cursor: not-allowed; pointer-events: none; }
+
+/* ======================= NAV ======================= */
+/* NAVIGATION BAR: fixed at the top. .scrolled (added by scripts.js after scrolling) gives it a dark glass background. */
+.nav{
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  padding: 22px 0;
+  transition: padding .4s var(--ease-soft), background .4s var(--ease-soft), border-color .4s;
+  border-bottom: 1px solid transparent;
+}
+.nav .wrap{ display: flex; align-items: center; justify-content: space-between; }
+.nav.scrolled{
+  padding: 14px 0;
+  background: rgba(8,9,11,0.62);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border-bottom: 1px solid var(--line);
+}
+/* Logo text 'Wayfare' + small label. */
+.nav-brand{
+  font-family: var(--f-display);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--cream);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.nav-brand span{
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--gold-soft);
+  font-weight: 500;
+}
+/* Menu links row. CHANGE: gap:40px = space between links. Hidden on phones (see RESPONSIVE). */
+.nav-links{ display: flex; gap: 40px; }
+.nav-links a{
+  position: relative;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-70);
+  padding: 6px 0;
+  transition: color .3s;
+}
+/* Gold underline that grows on hover. */
+.nav-links a::after{
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width .35s var(--ease);
+}
+.nav-links a:hover{ color: var(--cream); }
+.nav-links a:hover::after{ width: 100%; }
+/* Right side of the nav: theme button, login button, hamburger. CHANGE: gap:22px = space between them. */
+.nav-cta{ display: flex; align-items: center; gap: 22px; }
+/* Hamburger button (round). Hidden on desktop, shown below 760px. */
+.nav-toggle{
+  display: none;
+  background: none;
+  border: 1px solid var(--line-strong);
+  color: var(--cream);
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.nav-toggle span, .nav-toggle span::before, .nav-toggle span::after{
+  content: ''; position: absolute;
+  width: 16px; height: 1.5px; background: var(--cream);
+  transition: transform .35s var(--ease), opacity .3s;
+}
+.nav-toggle span::before{ transform: translateY(-5px); }
+.nav-toggle span::after{ transform: translateY(5px); }
+.nav-toggle[aria-expanded="true"] span{ background: transparent; }
+.nav-toggle[aria-expanded="true"] span::before{ transform: rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span::after{ transform: rotate(-45deg); }
+
+/* Full-screen phone menu that slides in from the right. 'open' class is added by scripts.js. */
+.mobile-menu{
+  position: fixed; inset: 0;
+  z-index: 190;
+  background: rgba(8,9,11,0.85);
+  backdrop-filter: blur(24px);
+  display: flex; flex-direction: column;
+  align-items: flex-start; justify-content: center;
+  gap: 6px;
+  padding: 40px;
+  transform: translateX(100%);
+  transition: transform .55s var(--ease);
+}
+.mobile-menu.open{ transform: translateX(0); }
+.mobile-menu a{
+  font-family: var(--f-display);
+  font-size: 40px;
+  color: var(--cream);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  opacity: 0; transform: translateY(16px);
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+}
+.mobile-menu.open a{ opacity: 1; transform: translateY(0); }
+.mobile-menu.open a:nth-child(1){ transition-delay: .08s; }
+.mobile-menu.open a:nth-child(2){ transition-delay: .14s; }
+.mobile-menu.open a:nth-child(3){ transition-delay: .2s; }
+.mobile-menu.open a:nth-child(4){ transition-delay: .26s; }
+.mobile-menu.open a:nth-child(5){ transition-delay: .32s; }
+
+/* ======================= HERO ======================= */
+/* HERO (first screen): full screen height. CHANGE: min-height:100vh to make it shorter. */
+.hero{
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+/* Hero background photo box (the image is in index.html). */
+.hero-media{ position: absolute; inset: 0; z-index: 0; }
+.hero-media img{
+  width: 100%; height: 100%; object-fit: cover;
+  transform: scale(1.12);
+  will-change: transform;
+}
+/* Dark gradient over the photo so text is readable. CHANGE: the rgba(8,9,11,...) numbers = darkness. */
+.hero-media::after{
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8,9,11,0.35) 0%, rgba(8,9,11,0.35) 30%, rgba(8,9,11,0.92) 92%, var(--void) 100%),
+    linear-gradient(90deg, rgba(8,9,11,0.55) 0%, rgba(8,9,11,0.05) 45%);
+}
+/* Hero text area. CHANGE: padding-top (200px) = space above the headline. */
+.hero-inner{
+  position: relative; z-index: 2;
+  width: 100%;
+  padding: 200px 32px 0;
+}
+.hero .eyebrow{ opacity: 0; animation: rise .9s var(--ease) .2s forwards; }
+/* Hero headline. CHANGE: font-size clamp(min, preferred, max) = size range, max-width:15ch = where the line breaks. */
+.hero h1{
+  font-size: clamp(46px, 7.4vw, 104px);
+  line-height: 0.98;
+  max-width: 15ch;
+  color: var(--cream);
+  margin: 22px 0 24px;
+}
+/* Headline lines slide up one after another (animation rise-word, with delays just below). */
+.hero h1 .line{ display: block; overflow: hidden; }
+.hero h1 .line span{ display: block; transform: translateY(110%); animation: rise-word .9s var(--ease) forwards; }
+.hero h1 .line:nth-child(1) span{ animation-delay: .35s; }
+.hero h1 .line:nth-child(2) span{ animation-delay: .48s; }
+.hero h1 em{ font-style: italic; color: var(--gold-soft); }
+/* Paragraph under the headline. */
+.hero-sub{
+  font-size: 18px; color: var(--ink-70);
+  max-width: 480px;
+  opacity: 0; animation: rise .9s var(--ease) .6s forwards;
+}
+/* Fade + slide-up animation used by hero items. Each item has its own delay (.2s, .6s, .78s, .95s) so they appear one by one. */
+@keyframes rise{ from{ opacity: 0; transform: translateY(18px); } to{ opacity: 1; transform: translateY(0); } }
+@keyframes rise-word{ to{ transform: translateY(0); } }
+
+/* HERO SEARCH BOX: frosted glass bar holding From / Destination / Depart / Travelers + Search button. */
+.hero-panel{
+  margin-top: 42px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border-radius: var(--radius-l);
+  padding: 10px;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  max-width: 900px;
+  opacity: 0; animation: rise .9s var(--ease) .78s forwards;
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.7);
+}
+.hero-panel::before{
+  /* perforation ticket notch */
+  content: '';
+}
+/* One field of the search box (dashed divider on the right). */
+.hp-field{
+  flex: 1;
+  padding: 12px 20px;
+  border-right: 1px dashed var(--line-strong);
+  min-width: 0;
+}
+.hp-field:last-of-type{ border-right: none; }
+.hp-field label{
+  display: block;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-50);
+  margin-bottom: 4px;
+}
+.hp-field select, .hp-field input{
+  background: none; border: none; color: var(--cream);
+  font-family: var(--f-body); font-size: 15px; font-weight: 600;
+  width: 100%; padding: 0; appearance: none;
+}
+.hp-field select:focus, .hp-field input:focus{ outline: none; }
+/* The Search button inside the box. */
+.hp-go{
+  border-radius: calc(var(--radius-l) - 6px);
+  padding: 0 26px;
+  flex-shrink: 0;
+}
+
+/* Row of 4 numbers under the search box. CHANGE: gap:48px = spacing. */
+.hero-stats{
+  display: flex; gap: 48px;
+  margin: 56px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  max-width: 900px;
+  opacity: 0; animation: rise .9s var(--ease) .95s forwards;
+}
+.hero-stats div{ display: flex; flex-direction: column; gap: 4px; }
+.hero-stats dt{ font-family: var(--f-display); font-size: 26px; color: var(--gold-soft); margin: 0; }
+.hero-stats dd{ margin: 0; font-size: 12px; letter-spacing: .04em; color: var(--ink-50); text-transform: uppercase; }
+
+/* Small 'Scroll' hint at the bottom-left of the hero, with an animated line. */
+.scroll-cue{
+  position: absolute; bottom: 30px; left: 32px; z-index: 3;
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em;
+  color: var(--ink-50); text-transform: uppercase;
+}
+.scroll-cue .stem{
+  width: 1px; height: 40px; background: var(--line-strong); position: relative; overflow: hidden;
+}
+.scroll-cue .stem::after{
+  content: ''; position: absolute; top: -40px; left: 0; width: 100%; height: 40px;
+  background: var(--gold-soft);
+  animation: scrollcue 2.2s ease-in-out infinite;
+}
+@keyframes scrollcue{ 0%{ top: -40px; } 60%{ top: 40px; } 100%{ top: 40px; } }
+
+/* SCROLL ANIMATION: elements with .reveal start hidden/shifted; scripts.js adds .in when they come into view.
+   .stagger makes children appear one after another (delays below). CHANGE: .7s = animation length. */
+/* ======================= REVEAL ======================= */
+.reveal{ opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease), transform .7s var(--ease); will-change: opacity, transform; }
+.reveal.in{ opacity: 1; transform: translateY(0); }
+.reveal-scale{ opacity: 0; transform: scale(.96); transition: opacity .6s var(--ease), transform .6s var(--ease); will-change: opacity, transform; }
+.reveal-scale.in{ opacity: 1; transform: scale(1); }
+.stagger .reveal:nth-child(1){ transition-delay: .05s; }
+.stagger .reveal:nth-child(2){ transition-delay: .13s; }
+.stagger .reveal:nth-child(3){ transition-delay: .21s; }
+.stagger .reveal:nth-child(4){ transition-delay: .29s; }
+.stagger .reveal:nth-child(5){ transition-delay: .37s; }
+.stagger .reveal:nth-child(6){ transition-delay: .45s; }
+
+/* ======================= TERRAIN ======================= */
+/* SECTION 1: TERRAINS - four photo cards (Desert / Lake / Mountain / Forest). */
+.terrain{ background: var(--void); }
+/* Card grid: 4 columns (2 on tablet, 2 on phone - see RESPONSIVE). CHANGE: repeat(4, 1fr) / gap. */
+.terrain-grid{
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px;
+  max-width: var(--edge); margin: 0 auto; padding: 0 32px;
+}
+/* One tall photo card. CHANGE: aspect-ratio: 3/4.1 = card shape (width/height). */
+.terrain-card{
+  display: block;
+  position: relative; border-radius: var(--radius-m); overflow: hidden;
+  aspect-ratio: 3/4.1; isolation: isolate;
+  transition: transform .4s var(--ease-hover);
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  cursor: pointer;
+}
+.terrain-card:hover{ transform: translate3d(0,-8px,0); }
+.terrain-card img{
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: transform .6s var(--ease-hover);
+  will-change: transform;
+}
+.terrain-card:hover img{ transform: scale3d(1.06,1.06,1); }
+/* Dark gradient at the bottom so the card text is readable. */
+.terrain-card::after{
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 30%, rgba(8,9,11,.92) 100%);
+}
+/* Text on top of the card photo (tag, title, line, 'View ... trips' link). */
+.terrain-copy{ position: absolute; left: 0; right: 0; bottom: 0; padding: 22px; z-index: 2; }
+.terrain-copy .tag{ font-family: var(--f-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-soft); }
+.terrain-copy h4{ font-size: 24px; margin: 6px 0 6px; color: var(--cream); }
+.terrain-copy p{ font-size: 13.5px; color: var(--ink-70); max-width: 22ch; }
+/* 'View desert trips ->' link: hidden until the card is hovered. */
+.terrain-copy .terrain-cta{
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 12px; font-family: var(--f-mono); font-size: 11px;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--gold-soft);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .35s var(--ease-hover), transform .35s var(--ease-hover);
+}
+.terrain-card:hover .terrain-cta{ opacity: 1; transform: translateY(0); }
+.terrain-cta svg{ width: 12px; height: 12px; }
+
+/* ======================= DESTINATIONS — boarding pass cards ======================= */
+/* SECTION 2: DESTINATIONS - boarding-pass style cards. */
+.destinations{ background: var(--void-soft); position: relative; }
+/* Cards grid: 3 columns on desktop, 2 on tablet, 1 on phone. CHANGE: repeat(3, 1fr). */
+.pass-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+/* ONE BOARDING-PASS CARD (photo on top, perforation line, text below). Lifts up on hover. */
+.pass{
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  position: relative;
+  transition: transform .4s var(--ease-hover), border-color .3s, box-shadow .4s var(--ease-hover);
+  will-change: transform;
+}
+.pass:hover{ transform: translate3d(0,-8px,0); border-color: var(--glass-border); box-shadow: 0 30px 60px -24px rgba(0,0,0,.7); }
+/* Card photo area. CHANGE: aspect-ratio: 4/3 = photo shape. */
+.pass-photo{ position: relative; aspect-ratio: 4/3; overflow: hidden; }
+.pass-photo img{ width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-hover); will-change: transform; backface-visibility: hidden; }
+.pass:hover .pass-photo img{ transform: scale3d(1.06,1.06,1); }
+.pass-photo::after{ content:''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,9,11,0) 45%, rgba(8,9,11,.85) 100%); }
+/* Airport-style code badge on the photo (PAR, MLE ...). */
+.pass-code{
+  position: absolute; top: 16px; right: 16px; z-index: 2;
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em;
+  background: var(--glass-strong); backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  color: var(--gold-soft);
+  padding: 6px 12px; border-radius: 999px;
+}
+/* Star rating badge on the photo. */
+.pass-rating{
+  position: absolute; bottom: 14px; left: 18px; z-index: 2;
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--f-mono); font-size: 12px; color: var(--cream);
+}
+.pass-rating svg{ width: 13px; height: 13px; fill: var(--gold-soft); }
+/* Country flag in the bottom-right of the photo. */
+.pass-flag{ position: absolute; bottom: 14px; right: 18px; z-index: 2; font-size: 20px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+/* The dotted 'tear-off' line between photo and text, with the two side notches. */
+.pass-perf{
+  position: relative; height: 1px; margin: 0 22px;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 12px);
+}
+.pass-perf::before, .pass-perf::after{
+  content: ''; position: absolute; top: 50%; width: 18px; height: 18px;
+  background: var(--void-soft); border-radius: 50%; transform: translateY(-50%);
+}
+.pass-perf::before{ left: -31px; }
+.pass-perf::after{ right: -31px; }
+/* Card text area. */
+.pass-body{ padding: 22px; }
+.pass-route{ display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.pass-route h4{ font-size: 21px; color: var(--cream); }
+.pass-route span{ font-family: var(--f-mono); font-size: 10px; letter-spacing: .12em; color: var(--ink-50); }
+.pass-desc{ font-size: 13.5px; color: var(--ink-70); line-height: 1.55; margin-bottom: 16px; }
+/* Bottom row: price (left) and trip length (right). */
+.pass-foot{ display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; }
+.pass-foot .price{ font-family: var(--f-display); font-size: 18px; color: var(--gold-soft); }
+.pass-foot .meta{ color: var(--ink-50); font-family: var(--f-mono); font-size: 11px; }
+
+/* ======================= PLANNER ======================= */
+/* SECTION 3: TRIP PLANNER (6 steps). */
+.planner{ background: var(--void); position: relative; overflow: hidden; }
+/* Step indicator row: numbered dots joined by lines. States: .active (current), .done (finished). */
+.planner-rail{
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 52px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.rail-step{
+  display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;
+  padding: 10px 6px;
+  background: none; border: none; color: var(--ink-50);
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+  transition: color .3s;
+}
+/* The numbered circle. */
+.rail-step .dot{
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--f-display); font-size: 13px; color: var(--ink-50);
+  transition: all .4s var(--ease);
+  flex-shrink: 0;
+}
+.rail-step.active{ color: var(--cream); }
+.rail-step.active .dot{ border-color: var(--gold); color: var(--gold-soft); background: var(--gold-dim); }
+.rail-step.done .dot{ border-color: var(--emerald-soft); background: rgba(63,107,92,.25); color: var(--emerald-soft); }
+.rail-line{ width: 34px; height: 1px; background: var(--line-strong); flex-shrink: 0; }
+.rail-line.done{ background: var(--emerald-soft); }
+
+/* The big panel that holds the current step. */
+.planner-stage{
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  padding: 44px;
+  min-height: 380px;
+}
+@media (max-width: 760px){ .planner-stage{ padding: 26px; } }
+
+/* Steps are hidden by default; only .p-step.active is displayed (with a small fade-in). */
+.p-step{ display: none; }
+.p-step.active{ display: block; animation: stepin .5s var(--ease); }
+@keyframes stepin{ from{ opacity: 0; transform: translateY(14px);} to{ opacity: 1; transform: translateY(0);} }
+.p-step h3{ font-size: 24px; color: var(--cream); margin-bottom: 6px; }
+.p-step .p-hint{ color: var(--ink-50); font-size: 14px; margin-bottom: 28px; }
+
+/* Grid of choice cards (countries, cities, activities). CHANGE: minmax(190px,1fr) = minimum card width. */
+.choice-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 14px; }
+/* One selectable card. '.selected' = gold border (the one the visitor picked). */
+.choice-card{
+  position: relative;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  padding: 16px;
+  text-align: left;
+  color: var(--cream);
+  transition: border-color .3s, transform .3s var(--ease), background .3s;
+  overflow: hidden;
+}
+.choice-card:hover{ transform: translate3d(0,-3px,0); border-color: var(--glass-border); }
+.choice-card.selected{ border-color: var(--gold); background: var(--gold-dim); }
+.choice-card .cc-flag, .choice-card .cc-icon{ font-size: 24px; margin-bottom: 10px; display: block; }
+.choice-card .cc-name{ font-weight: 600; font-size: 15px; }
+.choice-card .cc-sub{ font-size: 12px; color: var(--ink-50); margin-top: 3px; font-family: var(--f-mono); }
+/* Little tick circle in the corner of a selected card. */
+.choice-card .cc-check{
+  position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; border-radius: 50%;
+  border: 1px solid var(--line-strong); opacity: .6;
+}
+.choice-card.selected .cc-check{ background: var(--gold); border-color: var(--gold); opacity: 1; }
+.choice-card.selected .cc-check::after{ content: '✓'; display:block; text-align:center; line-height:18px; font-size: 11px; color: #1c1305; }
+
+/* Hotel row: small photo, name, price per night. */
+.hotel-card{ display: flex; gap: 16px; padding: 14px; align-items: center; }
+.hotel-card img{ width: 76px; height: 76px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.hotel-card .cc-name{ font-size: 15px; flex: 1; }
+.hotel-card .price-tag{ margin-left: auto; text-align: right; font-family: var(--f-display); color: var(--gold-soft); font-size: 17px; line-height: 1.3; flex-shrink:0; }
+.hotel-card .price-tag small{ display: block; font-family: var(--f-mono); }
+.hotel-card .cc-check{ position: static; margin-left: 4px; }
+
+/* Budget step: big amount, slider and tier buttons. */
+.budget-wrap{ max-width: 560px; }
+.budget-value{ font-family: var(--f-display); font-size: 44px; color: var(--gold-soft); margin-bottom: 18px; }
+.budget-value span{ font-size: 16px; color: var(--ink-50); font-family: var(--f-mono); }
+/* The budget slider track and knob (Chrome/Safari, then Firefox rules below). */
+input[type="range"]{
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: var(--line-strong); border-radius: 4px; outline: none;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--gold-soft); cursor: pointer; box-shadow: 0 0 0 6px var(--gold-dim);
+  transition: box-shadow .3s;
+}
+input[type="range"]::-moz-range-thumb{ width: 20px; height: 20px; border-radius: 50%; background: var(--gold-soft); border: none; box-shadow: 0 0 0 6px var(--gold-dim); }
+.budget-scale{ display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 11px; color: var(--ink-50); margin-top: 10px; }
+.budget-tiers{ display: flex; gap: 10px; margin-top: 28px; }
+/* Saver / Comfort / Premium / Luxury buttons. '.active' = the current tier. */
+.budget-tier{ flex: 1; text-align: center; padding: 14px 8px; border-radius: var(--radius-s); border: 1px solid var(--line); font-size: 12px; color: var(--ink-50); }
+.budget-tier.active{ border-color: var(--gold); color: var(--gold-soft); background: var(--gold-dim); }
+
+/* STEP 6: the boarding-pass style summary ticket. */
+.summary-ticket{
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--panel-2);
+}
+.summary-top{ display: flex; justify-content: space-between; align-items: center; padding: 22px 26px; }
+.summary-top .st-route{ font-family: var(--f-display); font-size: 26px; color: var(--cream); }
+.summary-top .st-code{ font-family: var(--f-mono); color: var(--gold-soft); font-size: 12px; letter-spacing: .1em; }
+.summary-perf{ position: relative; height: 1px; margin: 0 26px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 12px); }
+/* Summary details grid: 3 columns on desktop, 2 on tablet/phone. */
+.summary-body{ padding: 24px 26px 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.summary-body .si dt{ font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-50); margin-bottom: 6px; }
+.summary-body .si dd{ margin: 0; font-size: 15px; color: var(--cream); }
+/* The 'Wayfare AI - Trip Note' box at the bottom of the ticket. */
+.ai-note{
+  margin: 0 26px 26px; padding: 20px;
+  background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius-s);
+  font-size: 14.5px; line-height: 1.7; color: var(--ink-70);
+}
+.ai-note .ai-tag{ display: block; font-family: var(--f-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 10px; }
+
+/* Back / Continue buttons row under the planner. */
+.p-nav{ display: flex; justify-content: space-between; margin-top: 32px; }
+
+/* ======================= JOURNEY / FEATURES ======================= */
+/* SECTION 4: HOW IT WORKS - photo + text rows. */
+.journey{ background: var(--void-soft); }
+/* One row: 2 columns (photo | text). '.rev' flips the order. */
+.journey-row{ display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; margin-bottom: 90px; }
+.journey-row:last-child{ margin-bottom: 0; }
+.journey-row.rev{ direction: rtl; }
+.journey-row.rev > *{ direction: ltr; }
+.journey-media{ position: relative; border-radius: var(--radius-m); overflow: hidden; aspect-ratio: 5/4; }
+.journey-media img{ width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-hover); will-change: transform; backface-visibility: hidden; }
+.journey-row:hover .journey-media img{ transform: scale3d(1.04,1.04,1); }
+/* Small label on the photo (Discover / Plan / Book / Go). */
+.step-mark{
+  position: absolute; top: 18px; left: 18px;
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em;
+  background: var(--glass-strong); backdrop-filter: var(--blur); border: 1px solid var(--glass-border);
+  color: var(--gold-soft); padding: 7px 14px; border-radius: 999px;
+}
+.journey-copy h3{ font-size: 30px; color: var(--cream); margin-bottom: 14px; }
+.journey-copy p{ color: var(--ink-70); font-size: 16px; max-width: 40ch; }
+
+/* SECTION 5: WHY WAYFARE - three feature cards. */
+.why{ background: var(--void); }
+.why-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+/* One feature card (frosted glass). */
+.why-card{
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-m);
+  padding: 30px; transition: transform .35s var(--ease-hover), border-color .3s;
+  will-change: transform;
+}
+.why-card:hover{ transform: translate3d(0,-6px,0); border-color: var(--glass-border); }
+.icon-photo{ width: 56px; height: 56px; border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+.icon-photo img{ width: 100%; height: 100%; object-fit: cover; }
+.why-card h4{ font-size: 19px; color: var(--cream); margin-bottom: 10px; }
+.why-card p{ color: var(--ink-70); font-size: 14.5px; }
+/* Italic quote under the feature cards. */
+.why-note{ margin-top: 56px; font-family: var(--f-display); font-style: italic; font-size: 22px; color: var(--ink-70); max-width: 720px; text-align: center; margin-left: auto; margin-right: auto; line-height: 1.5; }
+
+/* ======================= CTA BAND ======================= */
+/* CTA BAND: the full-width strip with 'Your next trip is one itinerary away.' and the Start Planning button. */
+.cta-band{
+  background: linear-gradient(120deg, var(--panel), var(--void-soft));
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  padding: 64px 0;
+}
+.cta-band .wrap{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
+.cta-band h3{ font-size: 30px; color: var(--cream); max-width: 480px; }
+
+/* ======================= CONTACT ======================= */
+/* SECTION 6: CONTACT - info (left) and form (right). */
+.contact{ background: var(--void-soft); }
+/* Two columns on desktop, one on tablet/phone. */
+.contact-grid{ display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 60px; }
+.contact-info dl{ margin-top: 30px; display: flex; flex-direction: column; gap: 16px; }
+.contact-info dl > div{ display: flex; gap: 14px; }
+.contact-info dt{ font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-soft); width: 70px; flex-shrink: 0; padding-top: 2px; }
+.contact-info dd{ margin: 0; color: var(--ink-70); font-size: 14.5px; }
+.contact-social{ display: flex; gap: 12px; margin-top: 30px; }
+.contact-social a{
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: center;
+  transition: border-color .3s, transform .3s var(--ease), background .3s;
+  will-change: transform;
+}
+.contact-social a:hover{ border-color: var(--gold); transform: translate3d(0,-3px,0); background: var(--gold-dim); }
+.contact-social .i{ width: 16px; height: 16px; fill: none; stroke: var(--cream); stroke-width: 1.6; }
+
+/* The message form card. */
+#contactForm{
+  background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: var(--blur);
+  border-radius: var(--radius-l); padding: 34px;
+}
+/* Form fields grid: 2 columns (name/email), 'full' fields span both. */
+.form-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.field{ display: flex; flex-direction: column; gap: 8px; }
+.field.full{ grid-column: 1 / -1; }
+.field label{ font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-50); }
+/* Text boxes and the message area. Focus style is just below (gold border). */
+.field input, .field textarea{
+  background: rgba(255,255,255,0.03); border: 1px solid var(--line-strong); border-radius: var(--radius-s);
+  padding: 13px 16px; color: var(--cream); font-family: var(--f-body); font-size: 14.5px;
+  transition: border-color .3s, background .3s;
+}
+.field input:focus, .field textarea:focus{ outline: none; border-color: var(--gold); background: rgba(255,255,255,0.05); }
+.field textarea{ min-height: 100px; resize: vertical; }
+.form-note{ margin-top: 16px; font-size: 13px; color: var(--emerald-soft); }
+#contactForm .btn{ margin-top: 22px; width: 100%; }
+
+/* ======================= FOOTER ======================= */
+/* FOOTER: background and spacing. */
+footer{ background: var(--void); border-top: 1px solid var(--line); padding: 84px 0 30px; position: relative; }
+/* Footer columns: about | quick links | top destinations | contact. CHANGE: 1.4fr 1fr 1fr 1.1fr = column widths. */
+.foot-grid{ display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.1fr; gap: 40px; padding-bottom: 56px; }
+.foot-brand{ font-family: var(--f-display); font-size: 24px; color: var(--cream); margin-bottom: 14px; }
+.foot-about{ color: var(--ink-50); font-size: 13.5px; max-width: 30ch; line-height: 1.7; }
+.foot-social{ display: flex; gap: 10px; margin-top: 20px; }
+.foot-social a{ width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: center; transition: border-color .3s, background .3s; }
+.foot-social a:hover{ border-color: var(--gold); background: var(--gold-dim); transform: translate3d(0,-3px,0); will-change: transform; }
+.foot-social .i{ width: 14px; height: 14px; fill: none; stroke: var(--cream); stroke-width: 1.6; }
+footer h5{ font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 20px; font-weight: 500; }
+footer ul{ display: flex; flex-direction: column; gap: 12px; }
+footer ul a, footer ul li{ font-size: 14px; color: var(--ink-50); transition: color .3s; }
+footer ul a:hover{ color: var(--cream); }
+.foot-contact li{ display: flex; align-items: center; gap: 10px; }
+.foot-contact .i{ fill: none; stroke: var(--gold-soft); stroke-width: 1.6; flex-shrink: 0; }
+/* Newsletter email box + round arrow button. */
+.newsletter{ margin-top: 18px; display: flex; gap: 8px; }
+.newsletter input{
+  flex: 1; background: rgba(255,255,255,0.03); border: 1px solid var(--line-strong); border-radius: 999px;
+  padding: 11px 16px; color: var(--cream); font-size: 13px;
+}
+.newsletter input:focus{ outline: none; border-color: var(--gold); }
+.newsletter button{
+  width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--gold-soft); color: #1c1305;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform .3s;
+}
+.newsletter button:hover{ transform: scale3d(1.08,1.08,1); }
+/* Copyright line + Privacy / Terms / FAQ links. */
+.foot-bottom{ display: flex; justify-content: space-between; align-items: center; padding-top: 26px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-30); flex-wrap: wrap; gap: 14px; }
+.foot-bottom .links{ display: flex; gap: 22px; }
+.foot-bottom .links a{ color: var(--ink-30); transition: color .3s; }
+.foot-bottom .links a:hover{ color: var(--gold-soft); }
+
+/* ======================= FAB (mobile) ======================= */
+/* FLOATING ROUND BUTTON (phones only): fixed bottom-right, slides in after scrolling 500px (.show). */
+.fab{
+  position: fixed; right: 20px; bottom: 24px; z-index: 150;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: var(--gold-soft); color: #1c1305;
+  display: none; align-items: center; justify-content: center;
+  box-shadow: 0 14px 30px -10px rgba(205,167,95,.6);
+  transform: translateY(120px);
+  transition: transform .5s var(--ease);
+}
+.fab.show{ transform: translateY(0); }
+.fab svg{ width: 22px; height: 22px; }
+
+/* ======================================================================
+   PLACES PAGE (places.html) — reuses the "pass" boarding-pass card style
+   from the Destinations section so it feels native, not bolted on.
+   ====================================================================== */
+/* PLACES PAGE HEADER (places.html): title, tag, blurb and the terrain tabs. */
+.places-hero{
+  position: relative;
+  padding: 168px 0 60px;
+  background: var(--void);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.places-hero::before{
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(1200px 420px at 20% 0%, var(--gold-dim), transparent 60%);
+  pointer-events: none;
+}
+.places-back{
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink-50); margin-bottom: 22px; transition: color .3s;
+}
+.places-back:hover{ color: var(--gold-soft); }
+.places-back svg{ width: 14px; height: 14px; }
+.places-hero h1{
+  font-size: clamp(36px, 5.5vw, 58px);
+  color: var(--cream);
+  margin: 14px 0 14px;
+  display: flex; align-items: center; gap: 16px;
+}
+.places-hero h1 .places-icon{ font-size: 0.75em; }
+.places-hero p{ color: var(--ink-70); font-size: 17px; max-width: 560px; }
+
+/* Row of terrain tab buttons. '.active' tab = gold. */
+.places-tabs{
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin-top: 36px;
+}
+.places-tab{
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--glass);
+  color: var(--ink-70);
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+  transition: border-color .3s, color .3s, background .3s, transform .3s var(--ease-hover);
+}
+.places-tab:hover{ color: var(--cream); transform: translate3d(0,-2px,0); }
+.places-tab.active{ border-color: var(--gold); color: var(--gold-soft); background: var(--gold-dim); }
+
+/* Area under the header that holds the place sections. */
+.places-results{ background: var(--void-soft); padding: 64px 0 120px; }
+.places-count{
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink-50); margin-bottom: 28px;
+}
+.places-count strong{ color: var(--gold-soft); }
+.places-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+
+/* Message shown when a terrain has no places. */
+.places-empty{
+  text-align: center; padding: 80px 20px;
+  border: 1px dashed var(--line-strong); border-radius: var(--radius-m);
+  color: var(--ink-50);
+}
+.places-empty h3{ color: var(--cream); font-size: 22px; margin-bottom: 10px; }
+.places-empty p{ font-size: 14.5px; max-width: 40ch; margin: 0 auto; }
+
+@media (max-width: 1080px){
+  .places-grid{ grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px){
+  .places-hero{ padding: 130px 0 44px; }
+  .places-hero h1{ flex-direction: column; align-items: flex-start; gap: 6px; }
+  .places-grid{ grid-template-columns: 1fr; }
+}
+
+/* ======================================================================
+   DESTINATION DETAIL PAGE (destination.html)
+   A single-scroll deep-dive per place: hero -> overview -> places to
+   visit -> things to do -> hotels -> gallery -> book CTA.
+   ====================================================================== */
+
+/* DESTINATION HERO: big photo with the name and rating (also reused for each place banner). */
+.dest-hero{
+  position: relative;
+  min-height: 78vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.dest-hero-media{ position: absolute; inset: 0; z-index: 0; }
+.dest-hero-media img{ width: 100%; height: 100%; object-fit: cover; }
+.dest-hero-media::after{
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(8,9,11,0.25) 0%, rgba(8,9,11,0.55) 55%, var(--void) 100%);
+}
+/* Text area of the hero. */
+.dest-hero-inner{ position: relative; z-index: 2; padding: 168px 32px 56px; }
+.dest-hero-inner .places-back{ margin-bottom: 24px; color: var(--ink-70); }
+.dest-hero-inner h1{
+  font-size: clamp(40px, 6.5vw, 78px);
+  color: var(--cream);
+  margin-bottom: 18px;
+}
+.dest-hero-meta{
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  font-family: var(--f-mono); font-size: 13px; letter-spacing: .04em;
+  color: var(--ink-70);
+}
+.dest-hero-dot{ color: var(--ink-30); }
+.dest-stars{ display: inline-flex; gap: 2px; }
+.dest-stars svg{ width: 13px; height: 13px; }
+.dest-stars svg.filled{ fill: var(--gold-soft); }
+.dest-stars svg.empty{ fill: none; stroke: var(--ink-30); stroke-width: 1.5; }
+
+.dest-overview-section{ background: var(--void); border-bottom: 1px solid var(--line); }
+/* Overview text (left) + quick facts (right). */
+.dest-overview-grid{ display: grid; grid-template-columns: 1.5fr 1fr; gap: 60px; }
+.dest-overview{ color: var(--ink-70); font-size: 18px; line-height: 1.8; margin-top: 16px; max-width: 60ch; }
+/* The 4 quick facts boxes: duration, budget, weather, best time. */
+.dest-facts{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  align-content: start;
+}
+.df-item{
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-s);
+  padding: 18px 20px;
+}
+.df-item dt{ font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 8px; }
+.df-item dd{ margin: 0; font-family: var(--f-display); font-size: 19px; color: var(--cream); }
+
+.dest-places-section{ background: var(--void-soft); }
+/* Photo tiles for 'Places You Can Visit': 4 columns on desktop. */
+.dest-places-grid{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.dp-tile{ display: flex; flex-direction: column; gap: 12px; }
+.dp-photo{ position: relative; aspect-ratio: 4/3; border-radius: var(--radius-s); overflow: hidden; }
+.dp-photo img{ width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-hover); }
+.dp-tile:hover .dp-photo img{ transform: scale3d(1.06,1.06,1); }
+.dp-name{ font-size: 14.5px; color: var(--cream); font-weight: 500; }
+
+.dest-things-section{ background: var(--void); }
+/* Wrap-around list of 'Things To Do' pills (.dt-pill). */
+.dest-things-list{ display: flex; flex-wrap: wrap; gap: 12px; }
+.dt-pill{
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 20px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--panel-2);
+  color: var(--cream); font-size: 14px; font-weight: 500;
+  transition: border-color .3s, background .3s, transform .3s var(--ease-hover);
+}
+.dt-pill:hover{ border-color: var(--gold); background: var(--gold-dim); color: var(--gold-soft); transform: translate3d(0,-2px,0); }
+.dt-pill::before{ content: '○'; color: var(--gold-soft); }
+
+.dest-hotels-section{ background: var(--void-soft); }
+/* Hotel rows list. One row = .dh-card (photo, name + stars, price). */
+.dest-hotels-list{ display: flex; flex-direction: column; gap: 16px; }
+.dh-card{
+  display: flex; align-items: center; gap: 20px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-m);
+  padding: 16px; transition: border-color .3s, transform .3s var(--ease-hover);
+}
+.dh-card:hover{ border-color: var(--glass-border); transform: translate3d(0,-3px,0); }
+.dh-card img{ width: 96px; height: 96px; object-fit: cover; border-radius: var(--radius-s); flex-shrink: 0; }
+.dh-body{ flex: 1; min-width: 0; }
+.dh-body h4{ font-size: 18px; color: var(--cream); margin-bottom: 6px; }
+.dh-stars{ display: inline-flex; align-items: center; gap: 6px; }
+.dh-stars svg{ width: 12px; height: 12px; }
+.dh-stars svg.filled{ fill: var(--gold-soft); }
+.dh-stars svg.empty{ fill: none; stroke: var(--ink-30); stroke-width: 1.5; }
+.dh-stars span{ font-family: var(--f-mono); font-size: 12px; color: var(--ink-50); margin-left: 4px; }
+.dh-price{ font-family: var(--f-display); font-size: 18px; color: var(--gold-soft); flex-shrink: 0; white-space: nowrap; }
+
+.dest-gallery-section{ background: var(--void); }
+/* Gallery photos: 4 columns, square tiles. */
+.dest-gallery-grid{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.dg-tile{ aspect-ratio: 1/1; border-radius: var(--radius-s); overflow: hidden; }
+.dg-tile img{ width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-hover); }
+.dg-tile:hover img{ transform: scale3d(1.08,1.08,1); }
+
+/* 'Ready for ...? Book This Trip' strip at the bottom of the destination page. */
+.dest-book-band{
+  background: linear-gradient(120deg, var(--panel), var(--void-soft));
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  padding: 64px 0;
+}
+.dest-book-inner{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
+.dest-book-inner h3{ font-size: 30px; color: var(--cream); }
+.dest-book-inner h3 span{ color: var(--gold-soft); font-style: italic; }
+.dest-book-inner p{ color: var(--ink-50); font-family: var(--f-mono); font-size: 13px; margin-top: 6px; }
+
+@media (max-width: 1080px){
+  .dest-overview-grid{ grid-template-columns: 1fr; gap: 32px; }
+  .dest-places-grid{ grid-template-columns: repeat(3, 1fr); }
+  .dest-gallery-grid{ grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 760px){
+  .dest-hero-inner{ padding: 130px 20px 40px; }
+  .dest-facts{ grid-template-columns: 1fr 1fr; }
+  .dest-places-grid{ grid-template-columns: repeat(2, 1fr); }
+  .dest-gallery-grid{ grid-template-columns: repeat(2, 1fr); }
+  .dh-card{ flex-wrap: wrap; }
+  .dest-book-inner{ flex-direction: column; align-items: flex-start; }
+}
+
+/* ======================================================================
+   PLACES PAGE — STACKED FULL-DETAIL SECTIONS
+   Instead of linking off to a separate destination.html per card, each
+   terrain page (places.html?type=desert etc.) now renders the complete
+   info block for every place in that terrain, one after another. Reuses
+   the .dest-* component styles above (places grid, things pills, hotel
+   rows) so the two pages stay visually consistent; only the wrapper/
+   banner/jump-nav below are new.
+   ====================================================================== */
+
+/* Row of quick-jump chips (.jump-chip) to scroll to each place. */
+.jump-nav{
+  display: flex; flex-wrap: wrap; gap: 10px;
+  padding-bottom: 32px; margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.jump-chip{
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--glass);
+  color: var(--ink-70);
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: .05em;
+  transition: border-color .3s, color .3s, background .3s, transform .3s var(--ease-hover);
+}
+.jump-chip:hover{ color: var(--gold-soft); border-color: var(--gold); transform: translate3d(0,-2px,0); }
+
+.places-detail-list{ display: flex; flex-direction: column; }
+
+/* ONE FULL PLACE SECTION on places.html (banner, overview, places, things, hotels, map). */
+.place-block{
+  padding: 64px 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 100px;
+}
+.place-block:first-child{ padding-top: 8px; }
+.place-block:last-child{ border-bottom: none; padding-bottom: 0; }
+
+/* Wide photo banner with the place name, flag, rating and price. */
+.place-banner{
+  position: relative; border-radius: var(--radius-l); overflow: hidden;
+  aspect-ratio: 16/7; margin-bottom: 40px;
+}
+.place-banner img{ width: 100%; height: 100%; object-fit: cover; }
+.place-banner::after{
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(8,9,11,0) 30%, rgba(8,9,11,.94) 100%);
+}
+.place-banner-inner{
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  padding: 28px 36px; display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap;
+}
+.place-banner-name h2{ font-size: clamp(26px, 3.6vw, 42px); color: var(--cream); }
+.place-banner-meta{
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-70); margin-top: 8px;
+}
+.place-banner-price{ text-align: right; flex-shrink: 0; }
+.place-banner-price .amt{ font-family: var(--f-display); font-size: 24px; color: var(--gold-soft); }
+.place-banner-price small{ display: block; font-family: var(--f-mono); font-size: 10.5px; color: var(--ink-50); margin-top: 4px; text-transform: uppercase; letter-spacing: .06em; }
+
+/* Overview text + quick facts (reuses .dest-facts). */
+.place-overview-grid{ display: grid; grid-template-columns: 1.5fr 1fr; gap: 50px; margin-bottom: 48px; }
+.place-overview p{ color: var(--ink-70); font-size: 16.5px; line-height: 1.8; margin-top: 14px; }
+
+/* Sub-section with a small gold-line heading (Places You Can Visit, Things To Do ...). */
+.place-sub{ margin-bottom: 40px; }
+.place-sub:last-child{ margin-bottom: 0; }
+.place-sub h3{ font-size: 12px; letter-spacing: .1em; text-transform: uppercase; font-family: var(--f-mono); color: var(--gold-soft); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+.place-sub h3::before{ content: ''; width: 22px; height: 1px; background: var(--gold); }
+
+/* Google map box. The iframe is darkened with a CSS filter; theme.css removes the filter in light mode. */
+.place-map{
+  position: relative; border-radius: var(--radius-m); overflow: hidden;
+  border: 1px solid var(--line); aspect-ratio: 16/6;
+}
+.place-map iframe{ width: 100%; height: 100%; border: 0; display: block; filter: grayscale(0.15) invert(0.92) contrast(0.9); }
+
+@media (max-width: 1080px){
+  .place-overview-grid{ grid-template-columns: 1fr; gap: 30px; }
+}
+@media (max-width: 760px){
+  .place-block{ padding: 44px 0; }
+  .place-banner-inner{ padding: 20px; flex-direction: column; align-items: flex-start; }
+  .place-banner-price{ text-align: left; }
+}
+
+/* RESPONSIVE RULES for the main sections. Breakpoints: up to 1080px = tablet, up to 760px = phone.
+   CHANGE: those two numbers (and the ones in the other @media blocks above) to change where the layout switches. */
+/* ======================= RESPONSIVE ======================= */
+@media (max-width: 1080px){
+  .terrain-grid{ grid-template-columns: repeat(2, 1fr); }
+  .pass-grid{ grid-template-columns: repeat(2, 1fr); }
+  .why-grid{ grid-template-columns: 1fr; }
+  .foot-grid{ grid-template-columns: 1fr 1fr; }
+  .contact-grid{ grid-template-columns: 1fr; }
+  .summary-body{ grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px){
+  .nav-links{ display: none; }
+  .nav-toggle{ display: flex; }
+  .terrain-grid{ grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pass-grid{ grid-template-columns: 1fr; }
+  .hero-inner{ padding-top: 150px; }
+  .hero-panel{ flex-direction: column; gap: 14px; padding: 16px; }
+  .hp-field{ border-right: none; border-bottom: 1px dashed var(--line-strong); padding: 6px 4px; }
+  .hp-field:last-of-type{ border-bottom: none; }
+  .hp-go{ width: 100%; padding: 14px; }
+  .hero-stats{ flex-wrap: wrap; gap: 26px 36px; }
+  .journey-row{ grid-template-columns: 1fr; gap: 24px; }
+  .journey-row.rev{ direction: ltr; }
+  .form-grid{ grid-template-columns: 1fr; }
+  .foot-grid{ grid-template-columns: 1fr; gap: 34px; }
+  .foot-bottom{ flex-direction: column; align-items: flex-start; }
+  .fab{ display: flex; }
+  .cta-band .wrap{ flex-direction: column; align-items: flex-start; }
+  .planner-rail{ justify-content: flex-start; }
+  .summary-body{ grid-template-columns: 1fr 1fr; }
+}
+
+/* Chrome, Edge, Brave */
+
+/* CUSTOM SCROLLBAR (width and thumb colour). theme.css changes the thumb colour for light mode. */
+::-webkit-scrollbar{
+    width:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:transparent;
+}
+
+::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.25);
+    border-radius:20px;
+}
+
+::-webkit-scrollbar-thumb:hover{
+    background:rgba(255,255,255,.45);
+}
+
+/* FAQ SECTION: <details> boxes. Open one = gold border; the + / arrow icon rotates (summary::after). */
+/* ======================= FAQ ======================= */
+.faq-list{ max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.faq-item{
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  transition: border-color .3s var(--ease-hover), background .3s var(--ease-hover);
+}
+.faq-item:hover{ border-color: var(--line-strong); }
+.faq-item[open]{ border-color: var(--gold); background: var(--glass-strong); }
+/* The question row (click target). */
+.faq-item summary{
+  list-style: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 22px 26px;
+  font-family: var(--f-display);
+  font-size: 19px; font-weight: 500;
+  color: var(--cream);
+}
+.faq-item summary::-webkit-details-marker{ display: none; }
+.faq-item summary::after{
+  content: '';
+  flex-shrink: 0;
+  width: 9px; height: 9px;
+  border-right: 2px solid var(--gold);
+  border-bottom: 2px solid var(--gold);
+  transform: rotate(45deg) translate(-2px,-2px);
+  transition: transform .3s var(--ease-hover);
+}
+.faq-item[open] summary::after{ transform: rotate(-135deg) translate(-2px,-2px); }
+.faq-item summary:focus-visible{ outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--radius-m); }
+/* The answer text area. */
+.faq-body{ padding: 0 26px 24px; }
+.faq-body p{ color: var(--ink-70); font-size: 15.5px; line-height: 1.75; max-width: 68ch; }
+@media (max-width: 640px){
+  .faq-item summary{ padding: 18px 20px; font-size: 17px; }
+  .faq-body{ padding: 0 20px 20px; }
+}

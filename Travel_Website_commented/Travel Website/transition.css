@@ -1,0 +1,129 @@
+/* FILE: transition.css
+   PURPOSE: styles for transition.html - the 'shell' page that holds the HOME iframe, the LOGIN iframe
+   and the plane + paper-fold animation that plays when you leave the login page.
+   HOW TO FIND THINGS: search for the id name (#home-container, #login-container, #plane ...) to jump to its style.
+   TIP: CHANGE: means 'safe to edit' - NOTE: means 'good to know'. */
+/* RESET: removes the browser's default spacing on every element so layouts start from zero. */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+/* Full-screen page: no scrolling (overflow:hidden) and a black background behind everything.
+   CHANGE: background:#000 if you want a different colour to show while pages slide/fold. */
+html,
+body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#000;
+    scrollbar-width:none;
+}
+
+/* Hides the scrollbar in Chrome/Edge/Safari (Firefox uses scrollbar-width:none above). */
+::-webkit-scrollbar{
+    width:0;
+    height:0;
+}
+
+/* Home */
+/* HOME LAYER: the home page iframe fills the whole screen. z-index:1 = sits at the bottom of the stack. */
+#home-container{
+    position:absolute;
+    inset:0;
+    z-index:1;
+}
+
+/* Login */
+/* LOGIN LAYER: sits above the home page (z-index:2). Hidden by default (display:none is set in transition.html).
+   CHANGE: transition:opacity .35s = how fast the login page fades in (seconds). */
+#login-container{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    transition:opacity .35s ease;
+}
+
+/* Wrapper that gets clipped into the curling paper shape */
+/* Holds the login iframe. The JavaScript in transition.html cuts this box into a curved shape (clip-path)
+   so the login page looks like paper being peeled away by the plane. */
+#login-wrapper{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    will-change:clip-path;
+}
+
+/* Soft cast shadow onto the home page while the paper is peeling */
+/* Shadow that falls on the home page while the login page is peeling off.
+   CHANGE: the rgba(...,.42) number = how dark the shadow is (0 = none, 1 = black). */
+#login-wrapper.folding{
+    filter:
+        drop-shadow(-18px 10px 26px rgba(0,0,0,.42))
+        drop-shadow(-4px 0 6px rgba(0,0,0,.25));
+}
+
+/* Every iframe (home + login) fills its container and has no border. */
+iframe{
+    width:100%;
+    height:100%;
+    border:none;
+}
+
+/* ===========================
+   PAPER FOLD
+   S-curve crease built from stacked strips, each with its own
+   highlight/shadow gradient so it stays correctly aligned to the
+   curve at every point (not just to a single bounding rectangle).
+=========================== */
+
+/* The curled-paper crease. It is built from many thin strips (.fold-strip) that the script creates.
+   pointer-events:none means clicks pass straight through it. z-index:50 keeps it above the login page. */
+#paper-fold{
+    position:absolute;
+    inset:0;
+    z-index:50;
+    pointer-events:none;
+
+    /* shadow the crease itself casts onto the surrounding paper */
+    filter:
+        drop-shadow(-10px 6px 14px rgba(0,0,0,.38))
+        drop-shadow(-3px 0 5px rgba(0,0,0,.22));
+}
+
+/* One thin strip of the crease. The gradient goes dark -> white -> grey to fake a shiny curled edge.
+   CHANGE: edit the rgba colours below to change how the paper edge looks. */
+.fold-strip{
+    position:absolute;
+    will-change:left,width,top,height;
+
+    background:linear-gradient(
+        90deg,
+        rgba(20,20,20,.55)     0%,
+        rgba(70,70,70,.20)     14%,
+        rgba(255,255,255,.85)  32%,
+        rgba(255,255,255,1)    50%,
+        rgba(255,255,255,.88)  64%,
+        rgba(205,208,216,.85)  82%,
+        rgba(140,144,155,.55)  100%
+    );
+}
+
+/* Airplane */
+/* The paper plane picture (airplane/plane.png).
+   CHANGE: width:180px = plane size. It starts invisible (opacity:0) and the script reveals it during the animation. */
+#plane{
+    position:fixed;
+    width:180px;
+    height:auto;
+    left:0;
+    top:0;
+    transform:translate(-50%,-50%);
+    z-index:99999;
+    pointer-events:none;
+    opacity:0;
+    visibility:hidden;
+}
+

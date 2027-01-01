@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<!-- FILE: wayfare-new/index.html  -  the HOME page (it is opened inside transition.html).
+     STYLES: css/styles.css (main), css/theme.css (light theme), css/skeleton.css (loading screen).
+     SCRIPTS: js/theme.js, js/skeleton.js, js/scripts.js, plus a small login-check script at the very bottom of this file.
+     SECTIONS IN ORDER: skeleton, nav, hero, terrains, destinations, planner, how it works, why, CTA band, contact, FAQ, footer.
+     TIP: search for CHANGE: for safe-to-edit text, CHECK: for things worth fixing later.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Text search engines show under the page title. CHANGE: content="...". -->
+  <meta name="description" content="Wayfare — a dark-luxury travel planner. Build itineraries, discover destinations, and travel with confidence." />
+  <!-- Phone browser toolbar colour (theme.js updates it when the theme changes). -->
+  <meta name="theme-color" content="#08090b" />
+  <!-- CHANGE: the browser tab title. -->
+  <title>Wayfare — Travel, Planned Properly</title>
+  <!-- Tab icon (assets/favicon.ico). -->
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Google Fonts: Fraunces (headings), Inter (text), JetBrains Mono (small labels).
+       CHANGE: names here AND the f-display, f-body and f-mono font variables at the top of css/styles.css.
+  -->
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Starts downloading the hero photo early so the top of the page appears faster. -->
+  <link rel="preload" as="image" href="assets/img/header-bg.jpg" fetchpriority="high" />
+  <!-- MAIN STYLESHEET: almost all of the design lives in css/styles.css. -->
+  <link href="css/styles.css" rel="stylesheet" />
+  <!-- NOTE: duplicate of the line above (harmless). You can delete this one. -->
+  <link href="css/styles.css" rel="stylesheet" />
+  <!-- LIGHT THEME + theme/login buttons. Must stay AFTER styles.css. -->
+  <link href="css/theme.css" rel="stylesheet" />
+  <!-- Grey loading placeholder styles. -->
+  <link href="css/skeleton.css" rel="stylesheet" />
+  <!-- Theme switch + round login button. No 'defer' so the saved theme is applied before the page paints. -->
+  <script src="js/theme.js"></script>
+</head>
+<!-- id="page-top" is the target of the logo link (#page-top). -->
+<body id="page-top">
+
+  <!-- SKELETON (LOADING SCREEN): grey blocks that copy the page layout while it loads on a slow connection.
+       js/skeleton.js removes it when the page is ready. If you change the page layout a lot, adjust these blocks (optional).
+  -->
+  <div class="skel skel--hero" id="skeleton" aria-hidden="true">
+  <div class="sk-nav">
+    <div class="sk-wrap">
+      <div class="sk sk-brand"></div>
+      <div class="sk-links">
+        <div class="sk" style="width:44px"></div><div class="sk" style="width:92px"></div><div class="sk" style="width:34px"></div><div class="sk" style="width:46px"></div><div class="sk" style="width:58px"></div>
+      </div>
+      <div class="sk-cta">
+        <div class="sk sk-circle"></div><div class="sk sk-circle"></div><div class="sk sk-burger"></div>
+      </div>
+    </div>
+  </div>
+
+    <div class="sk-hero">
+      <div class="sk-wrap sk-hero-in">
+        <div class="sk sk-eyebrow"></div>
+        <div class="sk sk-h1 a"></div>
+        <div class="sk sk-h1 b"></div>
+        <div class="sk-sub"><div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:92%"></div><div class="sk sk-line" style="width:58%"></div></div>
+        <div class="sk-panel">
+          <div class="sk-field"><div class="sk"></div><div class="sk"></div></div>
+          <div class="sk-field"><div class="sk"></div><div class="sk"></div></div>
+          <div class="sk-field"><div class="sk"></div><div class="sk"></div></div>
+          <div class="sk-field"><div class="sk"></div><div class="sk"></div></div>
+          <div class="sk sk-pill sk-go"></div>
+        </div>
+        <div class="sk-stats">
+          <div><div class="sk"></div><div class="sk"></div></div>
+          <div><div class="sk"></div><div class="sk"></div></div>
+          <div><div class="sk"></div><div class="sk"></div></div>
+          <div><div class="sk"></div><div class="sk"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sk-sec">
+      <div class="sk-wrap">
+      <div class="sk-head">
+        <div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>
+      </div>
+        <div class="sk-grid sk-g4"><div class="sk sk-terrain"><i></i></div><div class="sk sk-terrain"><i></i></div><div class="sk sk-terrain"><i></i></div><div class="sk sk-terrain"><i></i></div></div>
+      </div>
+    </div>
+
+    <div class="sk-sec">
+      <div class="sk-wrap">
+      <div class="sk-head">
+        <div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>
+      </div>
+        <div class="sk-grid sk-g3"><div class="sk-card"><div class="sk sk-photo"></div><div class="sk-body"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div><div class="sk-card"><div class="sk sk-photo"></div><div class="sk-body"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div><div class="sk-card"><div class="sk sk-photo"></div><div class="sk-body"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div><div class="sk-card"><div class="sk sk-photo"></div><div class="sk-body"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div><div class="sk-card"><div class="sk sk-photo"></div><div class="sk-body"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div><div class="sk-card"><div class="sk sk-photo"></div><div class="sk-body"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></div>
+      </div>
+    </div>
+
+    <div class="sk-sec">
+      <div class="sk-wrap">
+      <div class="sk-head">
+        <div class="sk"></div><div class="sk"></div><div class="sk"></div>
+      </div>
+        <div class="sk-grid sk-g3"><div class="sk-card sk-why"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="sk-card sk-why"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="sk-card sk-why"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <!-- CHANGE 1: Added Login button to nav-cta -->
+  <!-- TOP NAVIGATION BAR. Becomes dark glass after scrolling (class 'scrolled', added by scripts.js). -->
+  <nav class="nav" id="mainNav">
+    <div class="wrap">
+      <!-- Logo text. CHANGE: 'Wayfare' / 'TRVL - PLANNER'. -->
+      <a class="nav-brand" href="#page-top">Wayfare <span>TRVL · PLANNER</span></a>
+      <!-- MENU LINKS - CHANGE: labels, or the #section they scroll to. NOTE: 'Home' goes to #services (the first section under the hero).
+           If you change a link here, change the same link in the mobile menu below.
+      -->
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#services">Home</a></li>
+        <li><a href="#destinations">Destinations</a></li>
+        <li><a href="#journey">Plan</a></li>
+        <li><a href="#why">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <!-- RIGHT SIDE OF THE NAV. theme.js adds the round theme toggle and the round login button at the START of this box. -->
+      <div class="nav-cta">
+        <!-- Hidden 'Start Planning' button (display:none). Remove style="display:none" to show it. -->
+        <a class="btn btn-ghost-dark btn-sm" href="#journey" style="display:none" id="navPlanBtn">Start Planning</a>
+        <!-- LOGIN BUTTON — goes to register first, then login -->
+        <!-- OVAL 'Login' BUTTON. NOTE: theme.js ALSO adds a round login button, so the nav has two login entries.
+             Delete this one line to keep only the round button (the script below checks that it exists first, so nothing breaks).
+             CHECK: href="register.html" points to wayfare-new/register.html, which does not exist (register.html is in the main folder).
+        -->
+        <a class="btn btn-ghost-dark btn-sm" href="register.html" id="navLoginBtn">Login</a>
+        <!-- Hamburger button - only visible on phones (below 760px). -->
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false"><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile menu -->
+  <!-- MOBILE MENU: full-screen menu opened by the hamburger. Keep its links the same as the desktop menu above. -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#services">Home</a>
+    <a href="#destinations">Destinations</a>
+    <a href="#journey">Plan</a>
+    <a href="#why">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+
+  <!-- Hero -->
+  <!-- HERO (top screen): background photo, headline, search box and stats. -->
+  <header class="hero" id="hero">
+    <!-- Hero background photo. CHANGE: src (assets/img/header-bg.jpg) and alt text. scripts.js moves it slightly on scroll/mouse (parallax). -->
+    <div class="hero-media" id="heroMedia">
+      <img src="assets/img/header-bg.jpg" alt="Mountain range at golden hour" fetchpriority="high" decoding="async" />
+    </div>
+    <div class="hero-inner wrap">
+      <!-- CHANGE: the small line above the headline. -->
+      <div class="eyebrow">Boarding pass · 12,000+ journeys issued</div>
+      <!-- CHANGE: the two headline lines. Each line is wrapped in two <span>s for the slide-up animation - keep that structure. -->
+      <h1>
+        <span class="line"><span>Travel, planned</span></span>
+        <span class="line"><span><em>properly.</em></span></span>
+      </h1>
+      <!-- CHANGE: the paragraph under the headline. -->
+      <p class="hero-sub">Wayfare turns a loose idea of a trip into a real itinerary — destinations, stays, transport, and timing, organized in one place, without the stress.</p>
+
+      <!-- CHANGE 2: Hero Search form — intercept submit to check login -->
+      <form class="hero-panel" id="heroSearch">
+        <div class="hp-field">
+          <label for="hsFrom">From</label>
+          <!-- FROM city list. CHANGE: add/remove <option> lines. -->
+          <select id="hsFrom">
+            <option>New Delhi</option>
+            <option>Mumbai</option>
+            <option>Bengaluru</option>
+            <option>Kolkata</option>
+          </select>
+        </div>
+        <div class="hp-field">
+          <label for="hsTo">Destination</label>
+          <!-- DESTINATION list. NOTE: the names must match the 'map' in scripts.js (Hero search) for a country to be pre-selected in the planner. -->
+          <select id="hsTo">
+            <option>Anywhere</option>
+            <option>Paris, France</option>
+            <option>Maldives</option>
+            <option>Swiss Alps</option>
+            <option>Bali, Indonesia</option>
+            <option>Dubai, UAE</option>
+            <option>Kerala, India</option>
+          </select>
+        </div>
+        <div class="hp-field">
+          <label for="hsDate">Depart</label>
+          <!-- Date box: starts as text ('Add dates') and turns into a date picker on focus (onfocus). -->
+          <input id="hsDate" type="text" placeholder="Add dates" onfocus="(this.type='date')" />
+        </div>
+        <div class="hp-field">
+          <label for="hsPax">Travelers</label>
+          <!-- Number of travellers. -->
+          <select id="hsPax">
+            <option>1 Traveler</option>
+            <option>2 Travelers</option>
+            <option>3–4 Travelers</option>
+            <option>5+ Travelers</option>
+          </select>
+        </div>
+        <!-- Search button. Not logged in -> goes to register (auth script at the bottom). Logged in -> scrolls to the planner (scripts.js). -->
+        <button type="submit" class="btn btn-brass hp-go">Search</button>
+      </form>
+
+      <!-- CHANGE: the four numbers (<dt>) and their labels (<dd>). -->
+      <dl class="hero-stats">
+        <div><dt>120+</dt><dd>Destinations</dd></div>
+        <div><dt>48K</dt><dd>Trips Planned</dd></div>
+        <div><dt>4.9/5</dt><dd>Traveler Rating</dd></div>
+        <div><dt>24/7</dt><dd>On-Trip Support</dd></div>
+      </dl>
+    </div>
+    <!-- Small animated 'Scroll' hint; fades out when you scroll (scripts.js). -->
+    <div class="scroll-cue"><span class="stem"></span> Scroll</div>
+  </header>
+
+  <!-- Terrain / Services -->
+  <!-- SECTION 1 - TERRAINS: four photo cards. The 'Home' menu link jumps here. -->
+  <section class="terrain section-pad" id="services">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">Where to next</div>
+        <h2>Four terrains, endless trips</h2>
+        <p>Every itinerary starts with a landscape. Pick the one that matches your mood, and we'll build the rest around it.</p>
+      </div>
+    </div>
+    <div class="terrain-grid wrap stagger">
+      <!-- TERRAIN CARD: click opens places.html filtered by terrain (?type=desert|lake|mountain|forest).
+           CHANGE: photo (img src), tag, title and text. 'reveal' = fades in when scrolled into view.
+      -->
+      <a class="terrain-card reveal" href="places.html?type=desert">
+        <img src="assets/img/desert.jpg" alt="Desert dunes at sunset" loading="lazy" decoding="async" />
+        <div class="terrain-copy">
+          <span class="tag">Arid · Dunes</span>
+          <h4>Desert</h4>
+          <p>Golden dunes, camel safaris, and star-filled skies.</p>
+          <span class="terrain-cta">View desert trips <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+      <a class="terrain-card reveal" href="places.html?type=lake">
+        <img src="assets/img/lake.jpg" alt="Calm lake surrounded by scenery" loading="lazy" decoding="async" />
+        <div class="terrain-copy">
+          <span class="tag">Still Water</span>
+          <h4>Lake</h4>
+          <p>Crystal-clear water framed by quiet, green shoreline.</p>
+          <span class="terrain-cta">View lake trips <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+      <a class="terrain-card reveal" href="places.html?type=mountain">
+        <img src="assets/img/mountain.jpg" alt="Snow-capped mountain peaks" loading="lazy" decoding="async" />
+        <div class="terrain-copy">
+          <span class="tag">High Altitude</span>
+          <h4>Mountain</h4>
+          <p>Snow-capped peaks, hiking trails, and thin, clear air.</p>
+          <span class="terrain-cta">View mountain trips <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+      <a class="terrain-card reveal" href="places.html?type=forest">
+        <img src="assets/img/forest.jpg" alt="Dense green forest" loading="lazy" decoding="async" />
+        <div class="terrain-copy">
+          <span class="tag">Canopy</span>
+          <h4>Forest</h4>
+          <p>Lush trails, wildlife, and the quiet of deep green.</p>
+          <span class="terrain-cta">View forest trips <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Destinations -->
+  <!-- SECTION 2 - DESTINATIONS: six 'boarding pass' cards. -->
+  <section class="destinations section-pad" id="destinations">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">Trending this season</div>
+        <h2>Six routes, worth booking now</h2>
+        <p>The destinations our travelers are boarding for most, from mountain air to open ocean.</p>
+      </div>
+      <div class="pass-grid stagger">
+
+        <!-- DESTINATION CARD (copy one block to add a destination): pass-photo = picture + airport code (pass-code) + rating + flag;
+             pass-body = name, short text, price and trip length (the 'meta' line).
+             CHANGE: any text/price below. This one is card 1 of 6: Paris.
+        -->
+        <div class="pass reveal">
+          <div class="pass-photo">
+            <img src="assets/img/destinations/paris.jpg" alt="Eiffel Tower, Paris" loading="lazy" decoding="async" />
+            <span class="pass-code">PAR</span>
+            <span class="pass-rating"><svg viewBox="0 0 20 20"><path d="M10 1l2.6 5.8 6.2.6-4.7 4.2 1.4 6.2L10 14.9 4.5 17.8l1.4-6.2L1.2 7.4l6.2-.6z"/></svg> 4.9</span>
+            <span class="pass-flag" title="France">🇫🇷</span>
+          </div>
+          <div class="pass-perf"></div>
+          <div class="pass-body">
+            <div class="pass-route"><h4>Paris</h4><span>FRANCE</span></div>
+            <p class="pass-desc">The city of love and the Eiffel Tower — cafés, art, and river walks along the Seine.</p>
+            <div class="pass-foot"><span class="price">₹98K</span><span class="meta">6 Days · City &amp; Culture</span></div>
+          </div>
+        </div>
+
+        <!-- Card 2: Maldives. -->
+        <div class="pass reveal">
+          <div class="pass-photo">
+            <img src="assets/img/destinations/maldives.jpg" alt="Overwater villas in the Maldives" loading="lazy" decoding="async" />
+            <span class="pass-code">MLE</span>
+            <span class="pass-rating"><svg viewBox="0 0 20 20"><path d="M10 1l2.6 5.8 6.2.6-4.7 4.2 1.4 6.2L10 14.9 4.5 17.8l1.4-6.2L1.2 7.4l6.2-.6z"/></svg> 4.8</span>
+            <span class="pass-flag" title="Maldives">🇲🇻</span>
+          </div>
+          <div class="pass-perf"></div>
+          <div class="pass-body">
+            <div class="pass-route"><h4>Maldives</h4><span>INDIAN OCEAN</span></div>
+            <p class="pass-desc">Crystal-clear lagoons and overwater villas built for slow, uninterrupted days.</p>
+            <div class="pass-foot"><span class="price">₹1.6L</span><span class="meta">5 Days · Beach &amp; Resort</span></div>
+          </div>
+        </div>
+
+        <!-- Card 3: Swiss Alps. -->
+        <div class="pass reveal">
+          <div class="pass-photo">
+            <img src="assets/img/destinations/swiss.jpg" alt="Swiss Alps" loading="lazy" decoding="async" />
+            <span class="pass-code">ZRH</span>
+            <span class="pass-rating"><svg viewBox="0 0 20 20"><path d="M10 1l2.6 5.8 6.2.6-4.7 4.2 1.4 6.2L10 14.9 4.5 17.8l1.4-6.2L1.2 7.4l6.2-.6z"/></svg> 4.9</span>
+            <span class="pass-flag" title="Switzerland">🇨🇭</span>
+          </div>
+          <div class="pass-perf"></div>
+          <div class="pass-body">
+            <div class="pass-route"><h4>Swiss Alps</h4><span>SWITZERLAND</span></div>
+            <p class="pass-desc">Snow-dusted peaks, alpine trains, and adventure at every elevation.</p>
+            <div class="pass-foot"><span class="price">₹1.4L</span><span class="meta">7 Days · Mountain</span></div>
+          </div>
+        </div>
+
+        <!-- Card 4: Bali. -->
+        <div class="pass reveal">
+          <div class="pass-photo">
+            <img src="assets/img/destinations/bali.jpg" alt="Bali temples and rice terraces" loading="lazy" decoding="async" />
+            <span class="pass-code">DPS</span>
+            <span class="pass-rating"><svg viewBox="0 0 20 20"><path d="M10 1l2.6 5.8 6.2.6-4.7 4.2 1.4 6.2L10 14.9 4.5 17.8l1.4-6.2L1.2 7.4l6.2-.6z"/></svg> 4.7</span>
+            <span class="pass-flag" title="Indonesia">🇮🇩</span>
+          </div>
+          <div class="pass-perf"></div>
+          <div class="pass-body">
+            <div class="pass-route"><h4>Bali</h4><span>INDONESIA</span></div>
+            <p class="pass-desc">Tropical rice terraces, temple ceremonies, and a coastline built for surf.</p>
+            <div class="pass-foot"><span class="price">₹72K</span><span class="meta">6 Days · Tropical</span></div>
+          </div>
+        </div>
+
+        <!-- Card 5: Dubai. -->
+        <div class="pass reveal">
+          <div class="pass-photo">
+            <img src="assets/img/destinations/dubai.jpg" alt="Dubai skyline and desert" loading="lazy" decoding="async" />
+            <span class="pass-code">DXB</span>
+            <span class="pass-rating"><svg viewBox="0 0 20 20"><path d="M10 1l2.6 5.8 6.2.6-4.7 4.2 1.4 6.2L10 14.9 4.5 17.8l1.4-6.2L1.2 7.4l6.2-.6z"/></svg> 4.6</span>
+            <span class="pass-flag" title="UAE">🇦🇪</span>
+          </div>
+          <div class="pass-perf"></div>
+          <div class="pass-body">
+            <div class="pass-route"><h4>Dubai</h4><span>UAE</span></div>
+            <p class="pass-desc">A modern skyline by day, a desert safari under stars by night.</p>
+            <div class="pass-foot"><span class="price">₹85K</span><span class="meta">5 Days · City &amp; Desert</span></div>
+          </div>
+        </div>
+
+        <!-- Card 6: Kerala. CHECK: the image path says destinations/kerala.jpg but the file is named Kerala.jpg (capital K).
+             It works on Windows but breaks on most web hosts (case-sensitive). Rename the file or fix the path.
+        -->
+        <div class="pass reveal">
+          <div class="pass-photo">
+            <img src="assets/img/destinations/kerala.jpg" alt="Kerala backwaters" loading="lazy" decoding="async" />
+            <span class="pass-code">COK</span>
+            <span class="pass-rating"><svg viewBox="0 0 20 20"><path d="M10 1l2.6 5.8 6.2.6-4.7 4.2 1.4 6.2L10 14.9 4.5 17.8l1.4-6.2L1.2 7.4l6.2-.6z"/></svg> 4.8</span>
+            <span class="pass-flag" title="India">🇮🇳</span>
+          </div>
+          <div class="pass-perf"></div>
+          <div class="pass-body">
+            <div class="pass-route"><h4>Kerala</h4><span>INDIA</span></div>
+            <p class="pass-desc">Palm-lined backwaters, houseboats, and quiet green all the way to the coast.</p>
+            <div class="pass-foot"><span class="price">₹48K</span><span class="meta">4 Days · Backwaters</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Planner -->
+  <!-- CHANGE 3: Planner section — "Continue" button checks login before proceeding -->
+  <!-- SECTION 3 - TRIP PLANNER (6 steps). The logic is in js/scripts.js (INTERACTIVE PLANNER). The country/city/hotel/activity
+       choices come from the DATA object there. Only the steps' frames are written here.
+  -->
+  <section class="planner section-pad" id="journey">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">From idea to itinerary</div>
+        <h2>Build your trip, stage by stage</h2>
+        <p>Six stages, one continuous plan — pick a country, and Wayfare narrows everything else around it.</p>
+      </div>
+
+      <!-- STEP INDICATOR (1 Country ... 6 Summary). data-step numbers must stay 0-5. -->
+      <div class="planner-rail" id="plannerRail">
+        <button class="rail-step active" data-step="0"><span class="dot">1</span>Country</button>
+        <span class="rail-line"></span>
+        <button class="rail-step" data-step="1"><span class="dot">2</span>City</button>
+        <span class="rail-line"></span>
+        <button class="rail-step" data-step="2"><span class="dot">3</span>Hotel</button>
+        <span class="rail-line"></span>
+        <button class="rail-step" data-step="3"><span class="dot">4</span>Activities</button>
+        <span class="rail-line"></span>
+        <button class="rail-step" data-step="4"><span class="dot">5</span>Budget</button>
+        <span class="rail-line"></span>
+        <button class="rail-step" data-step="5"><span class="dot">6</span>Summary</button>
+      </div>
+
+      <!-- The 6 panels; only the one with class 'active' is shown. -->
+      <div class="planner-stage reveal-scale" id="plannerStage">
+
+        <!-- STEP 1 - Country cards (countryGrid is filled by renderCountries() in scripts.js). -->
+        <div class="p-step active" data-step="0">
+          <h3>Choose a country</h3>
+          <p class="p-hint">Every later step — cities, hotels, activities — is built from this one choice.</p>
+          <div class="choice-grid" id="countryGrid"></div>
+        </div>
+
+        <!-- STEP 2 - Cities of the chosen country (cityGrid). -->
+        <div class="p-step" data-step="1">
+          <h3>Choose a city</h3>
+          <p class="p-hint">Where in <span id="cityCountryName">your country</span> should the trip center around?</p>
+          <div class="choice-grid" id="cityGrid"></div>
+        </div>
+
+        <!-- STEP 3 - Hotels of the chosen city (hotelGrid), price per night. -->
+        <div class="p-step" data-step="2">
+          <h3>Select a hotel</h3>
+          <p class="p-hint">Stays in <span id="hotelCityName">your city</span>, priced per night.</p>
+          <div class="choice-grid" id="hotelGrid"></div>
+        </div>
+
+        <!-- STEP 4 - Activities (activityGrid) - several can be selected. -->
+        <div class="p-step" data-step="3">
+          <h3>Pick activities</h3>
+          <p class="p-hint">Choose as many as you like — these shape your AI trip summary.</p>
+          <div class="choice-grid" id="activityGrid"></div>
+        </div>
+
+        <!-- STEP 5 - Budget slider + tier buttons. -->
+        <div class="p-step" data-step="4">
+          <h3>Set your budget</h3>
+          <p class="p-hint">A comfortable per-person range for flights, stay, food, and activities.</p>
+          <div class="budget-wrap">
+            <div class="budget-value"><span>₹</span><span id="budgetOut">80,000</span></div>
+            <!-- CHANGE: min / max / step / value = slider range in rupees.
+                 NOTE: if you change the range also check tierForValue() and the 'mid' values in scripts.js (they decide Saver/Comfort/Premium/Luxury).
+            -->
+            <input type="range" id="budgetSlider" min="20000" max="250000" step="5000" value="80000" />
+            <div class="budget-scale"><span>₹20K</span><span>₹250K</span></div>
+            <div class="budget-tiers" id="budgetTiers">
+              <div class="budget-tier" data-tier="saver">Saver</div>
+              <div class="budget-tier active" data-tier="comfort">Comfort</div>
+              <div class="budget-tier" data-tier="premium">Premium</div>
+              <div class="budget-tier" data-tier="luxury">Luxury</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 6 - Summary ticket. All the values (sumRoute, sumCode, sumCountry ... aiNoteText) are written by renderSummary() in scripts.js. -->
+        <div class="p-step" data-step="5">
+          <h3>Your AI trip summary</h3>
+          <p class="p-hint">Generated from everything you picked — nothing here is booked yet.</p>
+          <div class="summary-ticket">
+            <div class="summary-top">
+              <div class="st-route" id="sumRoute">New Delhi → —</div>
+              <div class="st-code" id="sumCode">WAY-000</div>
+            </div>
+            <div class="summary-perf"></div>
+            <div class="summary-body">
+              <div class="si"><dt>Country</dt><dd id="sumCountry">—</dd></div>
+              <div class="si"><dt>City</dt><dd id="sumCity">—</dd></div>
+              <div class="si"><dt>Hotel</dt><dd id="sumHotel">—</dd></div>
+              <div class="si"><dt>Activities</dt><dd id="sumActivities">—</dd></div>
+              <div class="si"><dt>Budget tier</dt><dd id="sumTier">—</dd></div>
+              <div class="si"><dt>Est. total</dt><dd id="sumTotal">—</dd></div>
+            </div>
+            <div class="ai-note">
+              <span class="ai-tag">Wayfare AI · Trip Note</span>
+              <span id="aiNoteText">Complete the earlier stages and your personalized trip note will appear here.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Back / Continue buttons. The Continue button reads 'Start Over' on the last step. Not-logged-in visitors are sent to register on Continue (auth script at the bottom). -->
+      <div class="p-nav">
+        <button class="btn btn-ghost-dark" id="prevStep">Back</button>
+        <button class="btn btn-brass" id="nextStep">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Journey narrative -->
+  <!-- SECTION 4 - HOW IT WORKS: four rows, photo + text, alternating sides. -->
+  <section class="journey section-pad" id="how">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">How it works</div>
+        <h2>The shape of a Wayfare trip</h2>
+        <p>No spreadsheets, no scattered tabs — just a plan that holds together.</p>
+      </div>
+
+      <!-- Row 1 (photo on the left). CHANGE: image, tiny label (step-mark), title and text. -->
+      <div class="journey-row reveal">
+        <div class="journey-media">
+          <img src="assets/img/about/destination.avif" alt="Choosing a destination" loading="lazy" decoding="async" />
+          <span class="step-mark">Discover</span>
+        </div>
+        <div class="journey-copy">
+          <h3>Choose your destination</h3>
+          <p>Browse beaches, mountains, forests, deserts, and cities until one feels like the trip you actually want to take.</p>
+        </div>
+      </div>
+
+      <!-- Row 2 - class 'rev' flips it (photo on the right). -->
+      <div class="journey-row rev reveal">
+        <div class="journey-media">
+          <img src="assets/img/about/plan.avif" alt="Planning a trip itinerary" loading="lazy" decoding="async" />
+          <span class="step-mark">Plan</span>
+        </div>
+        <div class="journey-copy">
+          <h3>Plan your itinerary</h3>
+          <p>Lay out hotels, attractions, transport, and a day-by-day schedule that fits how you actually like to travel.</p>
+        </div>
+      </div>
+
+      <div class="journey-row reveal">
+        <div class="journey-media">
+          <img src="assets/img/about/book.jpg" alt="Booking flights and hotels" loading="lazy" decoding="async" />
+          <span class="step-mark">Book</span>
+        </div>
+        <div class="journey-copy">
+          <h3>Book and prepare</h3>
+          <p>Reserve flights, hotels, and activities, with every confirmation and detail kept in one organized place.</p>
+        </div>
+      </div>
+
+      <div class="journey-row rev reveal">
+        <div class="journey-media">
+          <img src="assets/img/about/enjoy.jpg" alt="Enjoying the trip" loading="lazy" decoding="async" />
+          <span class="step-mark">Go</span>
+        </div>
+        <div class="journey-copy">
+          <h3>Enjoy the trip</h3>
+          <p>Travel with confidence and an itinerary that holds up — so you can focus on the parts worth remembering.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why choose us -->
+  <!-- SECTION 5 - WHY WAYFARE (the 'About' menu link jumps here): three feature cards + a quote. -->
+  <section class="why section-pad" id="why">
+    <div class="wrap">
+      <div class="section-head center reveal" style="margin-left:auto;margin-right:auto;">
+        <div class="eyebrow" style="margin:0 auto 14px;">Why Wayfare</div>
+        <h2>Planning, simplified — not automated away</h2>
+        <p>We handle the logistics so your trip still feels like yours.</p>
+      </div>
+
+      <div class="why-grid stagger">
+        <!-- FEATURE CARD: small round photo + title + text. CHANGE the text/image. -->
+        <div class="why-card reveal">
+          <div class="icon-photo"><img src="assets/img/features/planner.jpg" alt="Trip planning" loading="lazy" decoding="async" /></div>
+          <h4>Smart trip planning</h4>
+          <p>Itineraries built around your interests, budget, and how many days you actually have.</p>
+        </div>
+        <div class="why-card reveal">
+          <div class="icon-photo"><img src="assets/img/features/explore.jpg" alt="Exploring destinations" loading="lazy" decoding="async" /></div>
+          <h4>Discover destinations</h4>
+          <p>Beaches, mountains, forests, deserts, and cities — curated, not just listed.</p>
+        </div>
+        <div class="why-card reveal">
+          <div class="icon-photo"><img src="assets/img/features/support.jpg" alt="Travel support" loading="lazy" decoding="async" /></div>
+          <h4>Travel with confidence</h4>
+          <p>Hotel, transport, and on-the-ground recommendations, kept in one dependable place.</p>
+        </div>
+      </div>
+
+      <!-- CHANGE: the quote under the cards. -->
+      <p class="why-note reveal">"Whether it's a weekend getaway or the trip you've been planning for years — Wayfare organizes every detail, so the only thing left to do is go."</p>
+    </div>
+  </section>
+
+  <!-- CTA band -->
+  <!-- CHANGE 4: "Start Planning" CTA goes to register if not logged in -->
+  <div class="cta-band">
+    <div class="wrap reveal">
+      <h3>Your next trip is one itinerary away.</h3>
+      <!-- CTA button. The script at the bottom changes it to '#journey' when the visitor is logged in.
+           CHECK: register.html here means wayfare-new/register.html, which does not exist (it is in the main folder).
+      -->
+      <a href="register.html" class="btn btn-ghost-light" id="ctaPlanBtn">Start Planning</a>
+    </div>
+  </div>
+
+  <!-- Contact -->
+  <!-- SECTION 6 - CONTACT: details on the left, message form on the right. -->
+  <section class="contact section-pad" id="contact">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div class="contact-info reveal">
+          <div class="eyebrow">Get in touch</div>
+          <h2 style="font-size:34px; margin:14px 0 10px;">Let's plan your route</h2>
+          <p style="color:var(--ink-70); max-width:340px;">Tell us where you're headed, or ask us where you should. A planner will follow up within one business day.</p>
+          <!-- CHANGE: office, phone, email, hours. -->
+          <dl>
+            <div><dt>Office</dt><dd>New Delhi, India</dd></div>
+            <div><dt>Phone</dt><dd>+91 98765 43210</dd></div>
+            <div><dt>Email</dt><dd>support@wayfare.travel</dd></div>
+            <div><dt>Hours</dt><dd>Mon – Sat · 9:00 AM – 7:00 PM IST</dd></div>
+          </dl>
+          <div class="contact-social">
+            <a href="#" aria-label="Facebook"><svg class="i" viewBox="0 0 24 24"><path d="M17 2h-3a5 5 0 0 0-5 5v3H6v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+            <a href="#" aria-label="Instagram"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/></svg></a>
+            <a href="#" aria-label="Twitter"><svg class="i" viewBox="0 0 24 24"><path d="M23 4.5s-.9.6-2.1.9A3.6 3.6 0 0 0 12.7 8c0 .3 0 .5.1.8A10.2 10.2 0 0 1 2.5 4.4a3.6 3.6 0 0 0 1.1 4.8c-.7 0-1.4-.2-2-.5v.1A3.6 3.6 0 0 0 4.5 12a3.6 3.6 0 0 1-1.6.1 3.6 3.6 0 0 0 3.4 2.5A7.3 7.3 0 0 1 1 16.1a10.3 10.3 0 0 0 5.5 1.6c6.6 0 10.2-5.5 10.2-10.2v-.5c.7-.5 1.3-1.1 1.8-1.8-.7.3-1.4.5-2.2.6z"/></svg></a>
+            <a href="#" aria-label="YouTube"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg></a>
+          </div>
+        </div>
+
+        <!-- CONTACT FORM. NOTE: scripts.js stops the real submit and only shows the 'Message sent' text (demo, nothing is sent).
+             The action URL is only used if that script is removed - then a server must listen on localhost:5000/submit.
+        -->
+        <form action="http://localhost:5000/submit" method="POST" id="contactForm" class="reveal">
+          <div class="form-grid">
+            <div class="field"><label for="name">Full name</label><input id="name" name="name" type="text" placeholder="Jordan Ellery" required /></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" placeholder="you@email.com" required /></div>
+            <div class="field full"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" placeholder="+91 00000 00000" required /></div>
+            <div class="field full"><label for="message">Where are you headed?</label><textarea id="message" name="message" placeholder="Tell us your dates, destination ideas, or travel style…" required></textarea></div>
+          </div>
+          <!-- Green confirmation text, shown by scripts.js after 'sending'. -->
+          <div id="submitSuccessMessage" class="form-note" style="display:none;">Message sent — a planner will be in touch shortly.</div>
+          <div id="submitErrorMessage" class="form-note" style="display:none; color:var(--stamp);">Something went wrong — please try again.</div>
+          <button class="btn btn-brass" id="submitButton" type="submit">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <!-- SECTION 7 - FAQ. To add a question: copy one <details class="faq-item"> block and edit the <summary> (question) and <p> (answer).
+       name="faq" makes it an accordion - opening one closes the others. Styles: FAQ section at the bottom of css/styles.css.
+  -->
+  <section class="faq section-pad" id="faq">
+    <div class="wrap">
+      <div class="section-head center reveal" style="margin-left:auto;margin-right:auto;">
+        <div class="eyebrow" style="margin:0 auto 14px;">FAQ</div>
+        <h2>Questions, answered</h2>
+        <p>Everything you might want to know before you start planning.</p>
+      </div>
+
+      <div class="faq-list reveal">
+        <details class="faq-item" name="faq">
+          <summary>What is Wayfare?</summary>
+          <div class="faq-body"><p>Wayfare is a travel planner that turns a loose idea into a real itinerary. Destinations, stays, transport, and timing are organized in one place, for every kind of trip.</p></div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>How does the trip planner work?</summary>
+          <div class="faq-body"><p>It takes six stages: choose a country, a city, a hotel, your activities, and a budget, then get a summary with an estimated total and a trip code. Each choice narrows the next, so everything stays consistent.</p></div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>What kinds of destinations can I browse?</summary>
+          <div class="faq-body"><p>Four terrains: desert, lake, mountain, and forest. Each destination has places to visit, things to do, hotels, and a photo gallery.</p></div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>Are the prices and budgets final?</summary>
+          <div class="faq-body"><p>No. Prices are shown in rupees (₹) and are estimates to help you plan. The final cost depends on your dates, hotel, season, and the activities you pick.</p></div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>Can I book a trip through the planner?</summary>
+          <div class="faq-body"><p>The planner builds your itinerary and estimate, but nothing is booked from the summary. To go further, send us a message below and a planner will follow up.</p></div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary>How do I contact a planner?</summary>
+          <div class="faq-body"><p>Use the contact form above, email support@wayfare.travel, or call +91 98765 43210. We're available Monday to Saturday, 9:00 AM to 7:00 PM IST, and reply within one business day.</p></div>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <!-- CHECK: this answer says no account is needed, but the auth script at the bottom sends logged-out visitors to register
+               when they press Search or Continue. Update this text (or that behaviour) so they agree.
+          -->
+          <summary>Do I need an account to use Wayfare?</summary>
+          <div class="faq-body"><p>No. You can browse destinations and use the trip planner without logging in. The login button in the top bar is there if you'd like to sign in.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <!-- FOOTER: about text, newsletter, quick links, top destinations, contact info, copyright. CHANGE: the text/links. -->
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <div class="foot-brand">Wayfare</div>
+          <p class="foot-about">A travel planner for people who plan properly — itineraries, stays, and transport, organized in one place, for every kind of trip.</p>
+          <h5 style="margin-top:26px;">Newsletter</h5>
+          <!-- Newsletter box. The inline onsubmit just clears the field and shows 'Subscribed' (demo - nothing is stored or sent). -->
+          <form class="newsletter" onsubmit="event.preventDefault(); this.reset(); this.querySelector('input').placeholder='Subscribed ✓';">
+            <input type="email" placeholder="you@email.com" required />
+            <button type="submit" aria-label="Subscribe"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <div class="foot-social">
+            <a href="#" aria-label="Facebook"><svg class="i" viewBox="0 0 24 24"><path d="M17 2h-3a5 5 0 0 0-5 5v3H6v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+            <a href="#" aria-label="Instagram"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a>
+            <a href="#" aria-label="Twitter"><svg class="i" viewBox="0 0 24 24"><path d="M23 4.5s-.9.6-2.1.9A3.6 3.6 0 0 0 12.7 8c0 .3 0 .5.1.8A10.2 10.2 0 0 1 2.5 4.4a3.6 3.6 0 0 0 1.1 4.8c-.7 0-1.4-.2-2-.5v.1A3.6 3.6 0 0 0 4.5 12a3.6 3.6 0 0 1-1.6.1 3.6 3.6 0 0 0 3.4 2.5A7.3 7.3 0 0 1 1 16.1a10.3 10.3 0 0 0 5.5 1.6c6.6 0 10.2-5.5 10.2-10.2v-.5c.7-.5 1.3-1.1 1.8-1.8-.7.3-1.4.5-2.2.6z"/></svg></a>
+          </div>
+        </div>
+
+        <div>
+          <h5>Quick Links</h5>
+          <ul>
+            <li><a href="#page-top">Home</a></li>
+            <li><a href="#destinations">Destinations</a></li>
+            <li><a href="#journey">Plan a Trip</a></li>
+            <li><a href="#why">About Us</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h5>Top Destinations</h5>
+          <ul>
+            <li>Maldives</li>
+            <li>Swiss Alps</li>
+            <li>Paris</li>
+            <li>Bali</li>
+            <li>Kerala</li>
+          </ul>
+        </div>
+
+        <div>
+          <h5>Contact</h5>
+          <ul class="foot-contact">
+            <li><svg class="i" width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span>New Delhi, India</span></li>
+            <li><svg class="i" width="16" height="16" viewBox="0 0 24 24"><path d="M4 5h4l2 5-2.5 1.5a11 11 0 0 0 5 5L14 14l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 2 7a2 2 0 0 1 2-2z"/></svg><span>+91 98765 43210</span></li>
+            <li><svg class="i" width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>support@wayfare.travel</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="foot-bottom">
+        <p>© 2026 Wayfare Travel Planner. All rights reserved.</p>
+        <div class="links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms &amp; Conditions</a>
+          <a href="#faq">FAQs</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating round button (mobile). Appears after scrolling down 500px (scripts.js); jumps to the planner. -->
+  <a href="#journey" class="fab" id="fab" aria-label="Start planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 6.6L21 11l-6.4 2.4L12 20l-2.6-6.6L3 11l6.4-2.4z"/></svg></a>
+
+  <!-- Hides the grey loading screen when the page has loaded. -->
+  <script src="js/skeleton.js" defer></script>
+  <!-- Main script: nav, scroll animations, hero search, trip planner, contact form. -->
+  <script src="js/scripts.js" defer></script>
+
+  <!-- Auth wiring: hero search + planner + nav login button -->
+  <script>
+  (function(){
+    // Check if user is logged in
+    // True when the saved account (localStorage key 'wayfare-user') has loggedIn:true.
+    function isLoggedIn(){
+      try{
+        var user = JSON.parse(localStorage.getItem('wayfare-user') || '{}');
+        return !!(user && user.loggedIn);
+      }catch(e){ return false; }
+    }
+
+    // True when the saved account has registered:true.
+    function isRegistered(){
+      try{
+        var user = JSON.parse(localStorage.getItem('wayfare-user') || '{}');
+        return !!(user && user.registered);
+      }catch(e){ return false; }
+    }
+
+    // Sends the visitor to register (new) or login (already registered).
+    function goToAuth(){
+      // Not registered → register first; registered but not logged in → login
+      // CHECK: both files are missing from this folder - register.html is in the main folder and login.html does not exist
+      // (the login page is login/index.html, shown by transition.html#login). Fix these paths when you decide the final flow.
+      window.location.href = isRegistered() ? 'login.html' : 'register.html';
+    }
+
+    // Update nav Login button text if already logged in
+    // The oval nav Login button (safe if you delete it from the HTML - the 'if' below checks it exists).
+    var loginBtn = document.getElementById('navLoginBtn');
+    if(loginBtn){
+      if(isLoggedIn()){
+        loginBtn.textContent = 'My Account';
+        loginBtn.href = '#journey'; // already logged in, go straight to planner
+      }
+      // else stays as "Login" → register.html (set in HTML)
+    }
+
+    // Hero search form — block if not logged in
+    // HERO SEARCH: if not logged in, stop the search and send to register/login.
+    var heroForm = document.getElementById('heroSearch');
+    if(heroForm){
+      heroForm.addEventListener('submit', function(e){
+        if(!isLoggedIn()){
+          e.preventDefault();
+          goToAuth();
+        }
+        // if logged in, form submits normally
+      });
+    }
+
+    // Planner "Continue" button — block at first click if not logged in
+    // PLANNER 'Continue': same login check. The 'true' at the end (capture phase) makes this run BEFORE scripts.js.
+    var nextBtn = document.getElementById('nextStep');
+    if(nextBtn){
+      nextBtn.addEventListener('click', function(e){
+        if(!isLoggedIn()){
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          goToAuth();
+        }
+        // if logged in, scripts.js handles the step logic normally
+      }, true); // capture phase so it fires before scripts.js
+    }
+
+    // CTA band "Start Planning" — already set to register.html in HTML
+    // but if logged in, change it to scroll to planner instead
+    // CTA 'Start Planning': logged-in visitors scroll to the planner instead of going to register.
+    var ctaBtn = document.getElementById('ctaPlanBtn');
+    if(ctaBtn && isLoggedIn()){
+      ctaBtn.href = '#journey';
+    }
+
+  })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Wayfare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Fonts: Cormorant Garamond (headings) + Inter (body). CHANGE: names here AND in the <style> block below. -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- CHECK: css/styles.css, css/theme.css and js/theme.js are looked for NEXT TO register.html, but they live in wayfare-new/.
+       So they do not load; the page still looks right because the <style> block below has its own fallback colours.
+       If you want the shared theme here, point these three paths to wayfare-new/css/... and wayfare-new/js/...
+  -->
+  <link href="css/styles.css" rel="stylesheet" />
+  <link href="css/theme.css" rel="stylesheet" />
+  <script src="js/theme.js"></script>
+  <style>
+    /* PAGE LAYOUT: two halves - picture (left) and form (right); one column on phones (below 800px). */
+    .auth-wrap{
+      min-height:100vh; display:grid; grid-template-columns:1fr 1fr;
+    }
+    @media(max-width:800px){ .auth-wrap{ grid-template-columns:1fr; } }
+
+    /* LEFT HALF: picture with the quote. Hidden on phones. */
+    .auth-visual{ position:relative; overflow:hidden; background:#0a0b0d; }
+    @media(max-width:800px){ .auth-visual{ display:none; } }
+    .auth-visual img{ width:100%; height:100%; object-fit:cover; opacity:.75; display:block; }
+    /* Dark gradient over the picture with the tag + quote at the bottom. */
+    .auth-visual-overlay{
+      position:absolute; inset:0;
+      background:linear-gradient(180deg,rgba(8,9,11,.18) 0%,rgba(8,9,11,.08) 40%,rgba(8,9,11,.70) 100%);
+      display:flex; flex-direction:column; justify-content:flex-end; padding:3rem;
+    }
+    .auth-visual-tag{
+      font-family:'Inter',sans-serif; font-size:.68rem; font-weight:600;
+      letter-spacing:.18em; text-transform:uppercase; color:rgba(244,239,227,.60); margin-bottom:.6rem;
+    }
+    /* The big quote text. CHANGE: font-size, colour, or the wording in the HTML. */
+    .auth-visual-quote{
+      font-family:'Cormorant Garamond',serif; font-size:2rem; line-height:1.25;
+      color:#f4efe3; max-width:22ch;
+    }
+    .auth-visual-quote em{ font-style:italic; color:#cda75f; }
+
+    /* RIGHT HALF: the form area (dark background; light theme override is near the bottom of this <style>). */
+    .auth-form-side{
+      background:var(--void,#0d0e10); display:flex; flex-direction:column;
+      align-items:center; justify-content:center; padding:3rem 2rem; min-height:100vh;
+    }
+    /* The form column. CHANGE: max-width:420px = form width. */
+    .auth-box{ width:100%; max-width:420px; }
+
+    /* Small 'WAYFARE TRVL - PLANNER' link above the heading. */
+    .auth-brand{
+      font-family:'Inter',sans-serif; font-size:.72rem; font-weight:600;
+      letter-spacing:.22em; text-transform:uppercase; color:var(--gold,#a8906a);
+      margin-bottom:2.5rem; display:flex; align-items:center; gap:.5rem; text-decoration:none;
+    }
+    .auth-brand::before{
+      content:''; display:inline-block; width:1.8rem; height:1px; background:var(--gold,#a8906a);
+    }
+
+    /* 'Create your account' title. */
+    .auth-heading{
+      font-family:'Cormorant Garamond',serif; font-size:2.4rem; font-weight:600;
+      line-height:1.1; color:var(--cream,#f4efe3); margin-bottom:.5rem;
+    }
+    /* Small line under the title. */
+    .auth-sub{
+      font-family:'Inter',sans-serif; font-size:.85rem;
+      color:var(--ink-50,rgba(244,239,227,.50)); margin-bottom:2.2rem;
+    }
+
+    /* One form row (label + input). */
+    .auth-field{ display:flex; flex-direction:column; margin-bottom:1.1rem; }
+    .auth-field label{
+      font-family:'Inter',sans-serif; font-size:.72rem; font-weight:500;
+      letter-spacing:.08em; text-transform:uppercase;
+      color:var(--ink-50,rgba(244,239,227,.50)); margin-bottom:.4rem;
+    }
+    /* Text boxes. CHANGE: border-radius = roundness, padding = height, border colour (--line). */
+    .auth-field input{
+      background:var(--panel,#15171a); border:1px solid var(--line,rgba(244,239,227,.10));
+      border-radius:6px; padding:.78rem 1rem; font-family:'Inter',sans-serif;
+      font-size:.9rem; color:var(--cream,#f4efe3); outline:none; transition:border-color .2s;
+    }
+    .auth-field input::placeholder{ color:var(--ink-30,rgba(244,239,227,.30)); }
+    .auth-field input:focus{
+      border-color:var(--gold,#a8906a);
+      box-shadow:0 0 0 3px var(--gold-dim,rgba(168,144,106,.14));
+    }
+
+    /* Puts First name / Last name side by side (stacked on small screens). */
+    .auth-row{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    @media(max-width:460px){ .auth-row{ grid-template-columns:1fr; } }
+
+    /* Wrapper so the eye button can sit inside the password box. */
+    .pw-wrap{ position:relative; }
+    .pw-wrap input{ width:100%; box-sizing:border-box; padding-right:2.8rem; }
+    /* The eye button. */
+    .pw-toggle{
+      position:absolute; right:.9rem; top:50%; transform:translateY(-50%);
+      background:none; border:none; cursor:pointer;
+      color:var(--ink-50,rgba(244,239,227,.50)); display:flex; align-items:center; padding:0;
+      transition:color .2s;
+    }
+    .pw-toggle:hover{ color:var(--cream,#f4efe3); }
+    .pw-toggle svg{ width:1.1rem; height:1.1rem; fill:none; stroke:currentColor; stroke-width:1.8; }
+
+    /* Password strength bar: 4 small segments. The script sets data-level 1-4 and the rules below colour the segments. */
+    .pw-strength{ margin-top:.4rem; display:flex; gap:.3rem; height:3px; }
+    .pw-strength span{
+      flex:1; border-radius:2px; background:var(--line,rgba(244,239,227,.10)); transition:background .3s;
+    }
+    /* CHANGE: the colours - level 1 red (weak), 2 orange, 3 yellow, 4 green (strong). */
+    .pw-strength[data-level="1"] span:nth-child(1){ background:#e05252; }
+    .pw-strength[data-level="2"] span:nth-child(-n+2){ background:#e09b3a; }
+    .pw-strength[data-level="3"] span:nth-child(-n+3){ background:#d4c05a; }
+    .pw-strength[data-level="4"] span{ background:#5aad7a; }
+
+    /* Checkbox row: 'I agree to the Terms'. */
+    .auth-terms{ display:flex; align-items:flex-start; gap:.6rem; margin-bottom:1.6rem; }
+    .auth-terms input[type="checkbox"]{ margin-top:.15rem; accent-color:var(--gold,#a8906a); width:1rem; height:1rem; flex-shrink:0; }
+    .auth-terms span{ font-family:'Inter',sans-serif; font-size:.78rem; color:var(--ink-50,rgba(244,239,227,.50)); line-height:1.5; }
+    .auth-terms a{ color:var(--gold,#a8906a); text-decoration:none; }
+    .auth-terms a:hover{ text-decoration:underline; }
+
+    /* 'Create account' button (gold). CHANGE: background colour. :disabled below = look while it is 'Creating account...' */
+    .auth-btn{
+      width:100%; padding:.88rem 1rem; background:var(--gold,#a8906a);
+      color:#0d0e10; border:none; border-radius:6px;
+      font-family:'Inter',sans-serif; font-size:.88rem; font-weight:600;
+      letter-spacing:.05em; text-transform:uppercase; cursor:pointer;
+      transition:opacity .2s, transform .15s; margin-bottom:1.5rem;
+    }
+    .auth-btn:hover{ opacity:.88; }
+    .auth-btn:active{ transform:scale(.98); }
+    .auth-btn:disabled{ opacity:.42; cursor:not-allowed; }
+
+    /* 'Already have an account? Sign in' line. */
+    .auth-footer{
+      text-align:center; font-family:'Inter',sans-serif;
+      font-size:.82rem; color:var(--ink-50,rgba(244,239,227,.50));
+    }
+    .auth-footer a{ color:var(--gold,#a8906a); text-decoration:none; font-weight:500; }
+    .auth-footer a:hover{ text-decoration:underline; }
+
+    /* Message box above the form. The script adds .error (red) or .success (green) and .show to display it. */
+    .auth-msg{
+      padding:.75rem 1rem; border-radius:6px; font-family:'Inter',sans-serif;
+      font-size:.82rem; margin-bottom:1.2rem; display:none;
+    }
+    .auth-msg.error{ background:rgba(224,82,82,.12); border:1px solid rgba(224,82,82,.30); color:#e08080; }
+    .auth-msg.success{ background:rgba(90,173,122,.12); border:1px solid rgba(90,173,122,.30); color:#7dcca0; }
+    .auth-msg.show{ display:block; }
+
+    /* LIGHT THEME overrides for this page (only apply if theme.js is loaded - see CHECK near the top). */
+    html[data-theme="light"] .auth-form-side{ background:var(--void,#f6f2ea); }
+    html[data-theme="light"] .auth-field input{
+      background:#fff; border-color:var(--line,rgba(48,36,12,.10)); color:var(--cream,#1c1a15);
+    }
+    html[data-theme="light"] .auth-field input::placeholder{ color:var(--ink-30,rgba(28,26,21,.35)); }
+    html[data-theme="light"] .auth-btn{ background:var(--gold,#a67c2e); color:#fff; }
+  </style>
+</head>
+<body>
+<!-- PAGE LAYOUT: image half + form half (styles above). -->
+<div class="auth-wrap">
+
+  <div class="auth-visual">
+    <!-- CHECK: there is no 'images' folder, so this picture does not show. CHANGE: point src to a real picture,
+         for example ../login/mountain-bg.jpg or a file from wayfare-new/assets/img/.
+    -->
+    <img src="images/hero-bg.jpg" alt="Travel" />
+    <div class="auth-visual-overlay">
+      <p class="auth-visual-tag">Wayfare · Travel Planner</p>
+      <p class="auth-visual-quote">Every <em>great journey</em> begins with a single step.</p>
+    </div>
+  </div>
+
+  <div class="auth-form-side">
+    <div class="auth-box">
+
+      <!-- CHECK: index.html does not exist in this folder. The home page is wayfare-new/index.html (opened through transition.html). -->
+      <a class="auth-brand" href="index.html">Wayfare TRVL · PLANNER</a>
+      <!-- CHANGE: the page title and the line below it. -->
+      <h1 class="auth-heading">Create your account</h1>
+      <p class="auth-sub">Join thousands planning their perfect trips.</p>
+
+      <!-- Empty message area - the script fills it with errors/success text (function showMsg). -->
+      <div class="auth-msg" id="authMsg"></div>
+
+      <!-- REGISTER FORM. The checks + saving are in the <script> at the bottom. -->
+      <form id="registerForm" novalidate>
+
+        <div class="auth-row">
+          <div class="auth-field">
+            <label for="firstName">First name</label>
+            <input type="text" id="firstName" placeholder="Ada" autocomplete="given-name" required />
+          </div>
+          <div class="auth-field">
+            <label for="lastName">Last name</label>
+            <input type="text" id="lastName" placeholder="Lovelace" autocomplete="family-name" required />
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="password" placeholder="At least 8 characters" autocomplete="new-password" required />
+            <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">
+              <svg id="pwIcon" viewBox="0 0 24 24">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <!-- The 4 bar segments - their colour changes as the password gets stronger. -->
+          <div class="pw-strength" id="pwStrength">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="confirmPassword">Confirm password</label>
+          <input type="password" id="confirmPassword" placeholder="Repeat password" autocomplete="new-password" required />
+        </div>
+
+        <!-- Terms checkbox. CHECK: the two links go nowhere yet (href="#"). -->
+        <div class="auth-terms">
+          <input type="checkbox" id="terms" required />
+          <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+        </div>
+
+        <!-- Submit button. CHANGE: the button text. -->
+        <button type="submit" class="auth-btn" id="submitBtn">Create account</button>
+
+      </form>
+
+      <!-- CHECK: login.html does not exist. The login page is login/index.html (shown through transition.html#login). -->
+      <p class="auth-footer">Already have an account? <a href="login.html">Sign in</a></p>
+
+    </div>
+  </div>
+
+</div>
+<script>
+(function(){
+  // Eye button: toggles hidden/visible password and swaps the icon (eyeOpen / eyeClosed are the two icons).
+  // Password show/hide
+  var pwInput  = document.getElementById('password');
+  var pwToggle = document.getElementById('pwToggle');
+  var pwIcon   = document.getElementById('pwIcon');
+  var eyeOpen  = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  var eyeClosed= '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  pwToggle.addEventListener('click', function(){
+    var hidden = pwInput.type === 'password';
+    pwInput.type = hidden ? 'text' : 'password';
+    pwIcon.innerHTML = hidden ? eyeClosed : eyeOpen;
+  });
+
+  // Scores the password 0-4: +1 for 8+ characters, +1 capital letter, +1 number, +1 symbol.
+  // The score goes into data-level, which the CSS uses to colour the bar.
+  // Password strength
+  var pwStrength = document.getElementById('pwStrength');
+  pwInput.addEventListener('input', function(){
+    var v = pwInput.value, score = 0;
+    if(v.length >= 8)           score++;
+    if(/[A-Z]/.test(v))         score++;
+    if(/[0-9]/.test(v))         score++;
+    if(/[^A-Za-z0-9]/.test(v))  score++;
+    pwStrength.dataset.level = v.length ? score : 0;
+  });
+
+  // Grab the form, button and message box used below.
+  // Form submit
+  var form      = document.getElementById('registerForm');
+  var submitBtn = document.getElementById('submitBtn');
+  var msgEl     = document.getElementById('authMsg');
+
+  // Shows a red ('error') or green ('success') message above the form.
+  function showMsg(type, text){
+    msgEl.textContent = text;
+    msgEl.className = 'auth-msg ' + type + ' show';
+  }
+
+  // REGISTER SUBMIT: reads the fields and validates them in order. The first failing rule shows its message and stops.
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var firstName = document.getElementById('firstName').value.trim();
+    var lastName  = document.getElementById('lastName').value.trim();
+    var email     = document.getElementById('email').value.trim();
+    var password  = document.getElementById('password').value;
+    var confirm   = document.getElementById('confirmPassword').value;
+    var terms     = document.getElementById('terms').checked;
+
+    // VALIDATION RULES - CHANGE: edit the messages or conditions here (e.g. password length 8).
+    if(!firstName || !lastName){ showMsg('error','Please enter your full name.'); return; }
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showMsg('error','Please enter a valid email.'); return; }
+    if(password.length < 8){ showMsg('error','Password must be at least 8 characters.'); return; }
+    if(password !== confirm){ showMsg('error','Passwords do not match.'); return; }
+    if(!terms){ showMsg('error','Please accept the Terms of Service.'); return; }
+
+    // All checks passed: lock the button so it cannot be clicked twice.
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Creating account…';
+
+    // A short fake delay (900 ms) to imitate talking to a server.
+    setTimeout(function(){
+      // SAVES THE ACCOUNT in the browser (key 'wayfare-user'): name, email and registered:true.
+      // NOTE: the PASSWORD is not saved, and nothing is sent to a server - demo only.
+      // Save user to localStorage (replace with real API later)
+      var user = { firstName:firstName, lastName:lastName, email:email, registered:true };
+      try{ localStorage.setItem('wayfare-user', JSON.stringify(user)); }catch(err){}
+      showMsg('success','Account created! Redirecting to sign in…');
+      // After the success message, go to the login page after 1.4 s.
+      // CHECK: login.html does not exist (login is login/index.html).
+      setTimeout(function(){ window.location.href = 'login.html'; }, 1400);
+    }, 900);
+  });
+  // BUG? This second copy sits OUTSIDE the submit handler, so it runs when the page loads: after 1.4 s the visitor is
+  // sent away even if they never registered. It looks like a duplicate of the line above - probably should be removed.
+  setTimeout(function(){ window.location.href = 'login.html'; }, 1400);
+})();
+</script>
+</body>
+</html>

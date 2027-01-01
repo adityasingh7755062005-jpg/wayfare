@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!-- FILE: 404.html
+     PURPOSE: the 'page not found' screen. All its CSS is inside this file on purpose, so it still looks right
+     no matter how deep the missing URL is. Also used by scripts.js (Destination page) when an unknown destination id is opened.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Tells search engines not to list this error page. -->
+  <meta name="robots" content="noindex" />
+  <!-- Browser toolbar colour on phones (dark). theme.js is not used here, so this stays dark. -->
+  <meta name="theme-color" content="#08090b" />
+  <title>Page not found — Wayfare</title>
+  <!-- Tab icon. The path is relative to this file (404.html sits in the main folder). -->
+  <link rel="icon" type="image/x-icon" href="wayfare-new/assets/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Google Fonts: Fraunces (headings), Inter (body), JetBrains Mono (small labels).
+       CHANGE: edit the family names here AND in the font-family lines in the <style> block below.
+  -->
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+
+  <!-- Apply the saved theme before first paint (same key the rest of the site uses) -->
+  <script>
+    (function(){
+      // Default theme = dark. It is replaced by the saved 'wayfare-theme' choice if the visitor picked light/dark on the site.
+      var t = 'dark';
+      try { var v = localStorage.getItem('wayfare-theme'); if (v === 'light' || v === 'dark') t = v; } catch(e){}
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  <style>
+    /* Everything is inline so this page still looks right when a host
+       serves it for a missing URL at any depth (/foo/bar/baz). */
+    /* COLOURS (dark theme). CHANGE: --bg = page background, --cream = main text, --gold = accent colour,
+       --ink-70/--ink-50 = softer text, --line = thin borders, --glow = soft glow behind the 404. */
+    :root{
+      --bg: #08090b;
+      --bg-soft: #0d0f12;
+      --cream: #f4efe3;
+      --ink-70: rgba(244,239,227,0.70);
+      --ink-50: rgba(244,239,227,0.50);
+      --line: rgba(243,237,224,0.12);
+      --gold: #cda75f;
+      --gold-soft: #e9d6a4;
+      --glow: rgba(205,167,95,0.16);
+      color-scheme: dark;
+    }
+    /* COLOURS (light theme) - same names as above, used when the visitor chose the light theme. */
+    html[data-theme="light"]{
+      --bg: #f6f2ea;
+      --bg-soft: #eee8db;
+      --cream: #1c1a15;
+      --ink-70: rgba(28,26,21,0.76);
+      --ink-50: rgba(28,26,21,0.58);
+      --line: rgba(48,36,12,0.16);
+      --gold: #a67c2e;
+      --gold-soft: #86621c;
+      --glow: rgba(166,124,46,0.18);
+      color-scheme: light;
+    }
+
+    /* RESET: border-box sizing and no default margins/padding. */
+    *{ box-sizing: border-box; margin: 0; padding: 0; }
+    html, body{ height: 100%; }
+    /* Centres everything on the screen. The radial-gradient is the soft gold glow behind the content. */
+    body{
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(60% 50% at 50% 38%, var(--glow), transparent 70%),
+        var(--bg);
+      color: var(--cream);
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px 24px;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    /* Content column. CHANGE: max-width:620px to make the 404 box wider/narrower. */
+    .wrap{ max-width: 620px; width: 100%; }
+
+    /* Top-left 'Wayfare' logo text (it links back to the home page). */
+    .brand{
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 22px; font-weight: 600;
+      display: inline-flex; align-items: baseline; gap: 10px;
+      margin-bottom: 44px;
+      color: var(--cream); text-decoration: none;
+    }
+    /* Small 'TRVL - PLANNER' label next to the logo. */
+    .brand span{
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: .18em; font-weight: 500;
+      color: var(--gold-soft);
+    }
+
+    /* The dashed flight path drawing (SVG) above the big 404. */
+    .route{ width: min(420px, 80%); height: 70px; margin: 0 auto 6px; display: block; overflow: visible; }
+    .route path{ fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-dasharray: 5 7; stroke-linecap: round; opacity: .8; }
+    .route circle{ fill: var(--gold); }
+    .route .x{ stroke: var(--gold); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: none; opacity: 1; }
+
+    /* The huge '404' number. CHANGE: font-size clamp(min, preferred, max) controls its size. */
+    .code{
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 300;
+      font-size: clamp(96px, 22vw, 190px);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+    }
+    .code em{ font-style: italic; color: var(--gold); font-weight: 300; }
+
+    /* Small label 'Off the map' under the 404. */
+    .tag{
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--gold-soft);
+      margin: 18px 0 14px;
+    }
+    /* Heading 'This page doesn't exist'. */
+    h1{
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(26px, 4.4vw, 38px);
+      margin-bottom: 14px;
+    }
+    /* Explanation paragraph under the heading. */
+    p{ color: var(--ink-70); font-size: 16.5px; line-height: 1.65; max-width: 460px; margin: 0 auto; }
+
+    /* Row holding the two buttons. */
+    .actions{ display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
+    /* Shared button shape (pill) and hover animation. */
+    .btn{
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 14px 28px; border-radius: 999px;
+      font-size: 14.5px; font-weight: 600; text-decoration: none;
+      transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s, border-color .3s, color .3s;
+    }
+    .btn:hover{ transform: translateY(-2px); }
+    .btn:active{ transform: scale(.97); }
+    /* Gold filled button = main action (Back to Home). */
+    .btn-brass{ background: linear-gradient(135deg, #e9d6a4, #cda75f); color: #1a1408; }
+    .btn-brass:hover{ box-shadow: 0 14px 36px -8px rgba(205,167,95,.7); }
+    /* Outlined button = secondary action (Browse Destinations). */
+    .btn-ghost{ border: 1px solid var(--line); color: var(--cream); }
+    .btn-ghost:hover{ border-color: var(--gold); color: var(--gold); }
+    .btn:focus-visible{ outline: 2px solid var(--gold); outline-offset: 3px; }
+
+    /* Small footer text at the bottom. */
+    .foot{ margin-top: 54px; font-size: 12.5px; color: var(--ink-50); }
+  </style>
+</head>
+<body>
+  <!-- PAGE CONTENT. CHANGE: edit the wording of the heading/paragraph/buttons below. -->
+  <main class="wrap">
+    <!-- Logo link. href is fixed up by the script at the bottom when this page is served for a missing URL. -->
+    <a class="brand" id="homeBrand" href="transition.html" target="_top">Wayfare <span>TRVL · PLANNER</span></a>
+
+    <!-- a flight path that ends in an X: the trip that went off the map -->
+    <svg class="route" viewBox="0 0 420 70" aria-hidden="true">
+      <circle cx="12" cy="52" r="5"/>
+      <path d="M12 52 C 90 52, 110 10, 190 14 S 300 58, 366 30"/>
+      <path class="x" d="M376 20 L396 40 M396 20 L376 40"/>
+    </svg>
+
+    <!-- The big 404 (the middle 0 is italic gold via <em>). -->
+    <div class="code">4<em>0</em>4</div>
+    <div class="tag">Off the map</div>
+    <!-- CHANGE: the 404 headline text. -->
+    <h1>This page doesn't exist</h1>
+    <!-- CHANGE: the 404 explanation text. -->
+    <p>The link may be broken, or the page may have moved. Let's get you back on a route that does.</p>
+
+    <div class="actions">
+      <!-- Button 1: back to the start page (transition.html). -->
+      <a class="btn btn-brass" id="homeBtn" href="transition.html" target="_top">Back to Home</a>
+      <!-- Button 2: to the destinations page (wayfare-new/places.html). -->
+      <a class="btn btn-ghost" id="placesBtn" href="wayfare-new/places.html" target="_top">Browse Destinations</a>
+    </div>
+
+    <div class="foot">Wayfare Travel Planner</div>
+  </main>
+
+  <script>
+    /* If a host serves this page for a missing URL like /some/deep/path, the
+       relative links above would break, so point them at the site root instead.
+       When 404.html is opened directly, the relative links already work. */
+    (function(){
+      // Only runs when a web host shows this page for a missing URL; fixes the links so they still work.
+      if (/404\.html$/i.test(location.pathname) || location.protocol === 'file:') return;
+      var root = '/';
+      document.getElementById('homeBrand').href  = root + 'transition.html';
+      document.getElementById('homeBtn').href    = root + 'transition.html';
+      document.getElementById('placesBtn').href  = root + 'wayfare-new/places.html';
+    })();
+  </script>
+</body>
+</html>
